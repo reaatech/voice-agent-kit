@@ -89,7 +89,7 @@ class TwilioMediaStreamHandler extends EventEmitter {
 
   // Barge-in
   isBargeInEnabled(): boolean;
-  getBargeInThresholds(): { minSpeechDuration, confidenceThreshold, silenceThreshold };
+  getBargeInThresholds(): { minSpeechDuration; confidenceThreshold; silenceThreshold };
   onInterimTranscript(transcript: string, confidence: number): void;
 
   // Cleanup
@@ -103,26 +103,26 @@ class TwilioMediaStreamHandler extends EventEmitter {
 
 ### TwilioHandlerConfig
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `bargeInEnabled` | `boolean` | `false` | Enable barge-in detection during TTS |
-| `minSpeechDuration` | `number` | `300` | Minimum speech duration in ms to trigger barge-in |
-| `confidenceThreshold` | `number` | `0.7` | Minimum STT confidence (0–1) to count as speech |
-| `silenceThreshold` | `number` | `0.3` | Reserved for future silence-based interruption |
+| Property              | Type      | Default | Description                                       |
+| --------------------- | --------- | ------- | ------------------------------------------------- |
+| `bargeInEnabled`      | `boolean` | `false` | Enable barge-in detection during TTS              |
+| `minSpeechDuration`   | `number`  | `300`   | Minimum speech duration in ms to trigger barge-in |
+| `confidenceThreshold` | `number`  | `0.7`   | Minimum STT confidence (0–1) to count as speech   |
+| `silenceThreshold`    | `number`  | `0.3`   | Reserved for future silence-based interruption    |
 
 ### Events
 
-| Event | Payload | Description |
-|-------|---------|-------------|
-| `connected` | — | WebSocket connection opened |
-| `disconnected` | — | WebSocket connection closed |
-| `call:start` | `{ callSid, streamSid, codec, customParameters }` | Inbound call started |
-| `call:end` | `{ callSid }` | Inbound call ended |
-| `audio:received` | `AudioChunk` | Base64-decoded audio buffer from caller |
-| `barge-in:detected` | `BargeInEvent` | User interrupted during TTS playback |
-| `mark:played` | `{ streamSid }` | Twilio confirmed mark was played |
-| `dtmf:received` | `{ digit, streamSid }` | DTMF digit pressed by caller |
-| `error` | `Error` | WebSocket or protocol error |
+| Event               | Payload                                           | Description                             |
+| ------------------- | ------------------------------------------------- | --------------------------------------- |
+| `connected`         | —                                                 | WebSocket connection opened             |
+| `disconnected`      | —                                                 | WebSocket connection closed             |
+| `call:start`        | `{ callSid, streamSid, codec, customParameters }` | Inbound call started                    |
+| `call:end`          | `{ callSid }`                                     | Inbound call ended                      |
+| `audio:received`    | `AudioChunk`                                      | Base64-decoded audio buffer from caller |
+| `barge-in:detected` | `BargeInEvent`                                    | User interrupted during TTS playback    |
+| `mark:played`       | `{ streamSid }`                                   | Twilio confirmed mark was played        |
+| `dtmf:received`     | `{ digit, streamSid }`                            | DTMF digit pressed by caller            |
+| `error`             | `Error`                                           | WebSocket or protocol error             |
 
 ### Twilio Message Types
 
@@ -200,8 +200,8 @@ sttProvider.onUtterance((utterance) => {
 
 // Handle barge-in
 handler.on('barge-in:detected', (event) => {
-  ttsProvider.cancel();       // Stop current TTS
-  handler.clearAudio();       // Clear Twilio audio buffer
+  ttsProvider.cancel(); // Stop current TTS
+  handler.clearAudio(); // Clear Twilio audio buffer
   handler.setTTSPlaying(false);
 });
 ```

@@ -6,14 +6,14 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `twilio.handleStart` | `z.object({ message: z.object({ event: z.literal('start'), callSid: z.string(), streamSid: z.string(), format: z.string(), tracks: z.array(z.string()) }) })` | `{ sessionId: string, connected: boolean }` | 100 RPM |
-| `twilio.handleMedia` | `z.object({ message: z.object({ event: z.literal('media'), streamSid: z.string(), payload: z.string(), timestamp: z.string() }) })` | `{ audioChunks: AudioChunk[] }` | 1000 RPM |
-| `twilio.handleStop` | `z.object({ message: z.object({ event: z.literal('stop'), callSid: z.string(), streamSid: z.string() }) })` | `{ sessionId: string, closed: boolean }` | 100 RPM |
-| `twilio.sendAudio` | `z.object({ streamSid: z.string(), audio: z.instanceof(Buffer) })` | `{ sent: boolean, chunkCount: number }` | 1000 RPM |
-| `twilio.sendClear` | `z.object({ streamSid: z.string() })` | `{ sent: boolean }` | 100 RPM |
-| `twilio.sendMark` | `z.object({ streamSid: z.string(), markId: z.string() })` | `{ sent: boolean, markId: string }` | 100 RPM |
+| Tool                 | Input Schema                                                                                                                                                  | Output                                      | Rate Limit |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ---------- |
+| `twilio.handleStart` | `z.object({ message: z.object({ event: z.literal('start'), callSid: z.string(), streamSid: z.string(), format: z.string(), tracks: z.array(z.string()) }) })` | `{ sessionId: string, connected: boolean }` | 100 RPM    |
+| `twilio.handleMedia` | `z.object({ message: z.object({ event: z.literal('media'), streamSid: z.string(), payload: z.string(), timestamp: z.string() }) })`                           | `{ audioChunks: AudioChunk[] }`             | 1000 RPM   |
+| `twilio.handleStop`  | `z.object({ message: z.object({ event: z.literal('stop'), callSid: z.string(), streamSid: z.string() }) })`                                                   | `{ sessionId: string, closed: boolean }`    | 100 RPM    |
+| `twilio.sendAudio`   | `z.object({ streamSid: z.string(), audio: z.instanceof(Buffer) })`                                                                                            | `{ sent: boolean, chunkCount: number }`     | 1000 RPM   |
+| `twilio.sendClear`   | `z.object({ streamSid: z.string() })`                                                                                                                         | `{ sent: boolean }`                         | 100 RPM    |
+| `twilio.sendMark`    | `z.object({ streamSid: z.string(), markId: z.string() })`                                                                                                     | `{ sent: boolean, markId: string }`         | 100 RPM    |
 
 ## Usage Examples
 
@@ -21,6 +21,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 - **User intent:** Process Twilio 'start' message when call connects
 - **Tool call:**
+
   ```json
   {
     "name": "twilio.handleStart",
@@ -37,6 +38,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "sessionId": "sess-abc123-def456",
@@ -48,6 +50,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 - **User intent:** Convert Twilio media message to audio chunks
 - **Tool call:**
+
   ```json
   {
     "name": "twilio.handleMedia",
@@ -62,6 +65,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "audioChunks": [
@@ -80,6 +84,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 - **User intent:** Send TTS audio back to caller
 - **Tool call:**
+
   ```json
   {
     "name": "twilio.sendAudio",
@@ -90,6 +95,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "sent": true,
@@ -101,6 +107,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 - **User intent:** Clear audio queue when user interrupts
 - **Tool call:**
+
   ```json
   {
     "name": "twilio.sendClear",
@@ -110,6 +117,7 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "sent": true
@@ -120,13 +128,13 @@ Handles Twilio Media Streams WebSocket connections for real-time bidirectional a
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Invalid message format | Malformed Twilio message | Log error, skip message |
-| WebSocket disconnected | Network issue | Attempt reconnection, cleanup session |
-| Audio encoding error | Invalid buffer format | Log error, send silence instead |
-| Rate limit exceeded | Too many messages | Buffer messages, send in batches |
-| Call already ended | Duplicate stop message | Ignore, cleanup if needed |
+| Failure                | Cause                    | Recovery                              |
+| ---------------------- | ------------------------ | ------------------------------------- |
+| Invalid message format | Malformed Twilio message | Log error, skip message               |
+| WebSocket disconnected | Network issue            | Attempt reconnection, cleanup session |
+| Audio encoding error   | Invalid buffer format    | Log error, send silence instead       |
+| Rate limit exceeded    | Too many messages        | Buffer messages, send in batches      |
+| Call already ended     | Duplicate stop message   | Ignore, cleanup if needed             |
 
 ### Recovery Strategies
 
@@ -178,6 +186,7 @@ if (!validator) {
 ### Inbound Messages
 
 #### Start Message
+
 ```json
 {
   "event": "start",
@@ -191,6 +200,7 @@ if (!validator) {
 ```
 
 #### Media Message
+
 ```json
 {
   "event": "media",
@@ -201,6 +211,7 @@ if (!validator) {
 ```
 
 #### Stop Message
+
 ```json
 {
   "event": "stop",
@@ -212,6 +223,7 @@ if (!validator) {
 ### Outbound Messages
 
 #### Media Message (audio)
+
 ```json
 {
   "event": "media",
@@ -221,6 +233,7 @@ if (!validator) {
 ```
 
 #### Clear Message (stop playback)
+
 ```json
 {
   "event": "clear",
@@ -229,6 +242,7 @@ if (!validator) {
 ```
 
 #### Mark Message (sync point)
+
 ```json
 {
   "event": "mark",
@@ -249,6 +263,7 @@ if (!validator) {
 ### Chunk Sizing
 
 For smooth playback:
+
 - **Chunk duration:** 20ms (160 bytes mulaw)
 - **Max queue:** 100ms (5 chunks) to minimize latency
 - **Buffer underrun:** Send silence if no audio available
@@ -257,23 +272,23 @@ For smooth playback:
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `twilio.calls.total` | Counter | Total calls handled |
-| `twilio.calls.active` | Gauge | Active calls |
-| `twilio.media.chunks` | Counter | Audio chunks processed |
-| `twilio.media.bytes` | Counter | Audio bytes transferred |
-| `twilio.errors.total` | Counter | Twilio errors |
+| Metric                         | Type    | Description              |
+| ------------------------------ | ------- | ------------------------ |
+| `twilio.calls.total`           | Counter | Total calls handled      |
+| `twilio.calls.active`          | Gauge   | Active calls             |
+| `twilio.media.chunks`          | Counter | Audio chunks processed   |
+| `twilio.media.bytes`           | Counter | Audio bytes transferred  |
+| `twilio.errors.total`          | Counter | Twilio errors            |
 | `twilio.websocket.disconnects` | Counter | WebSocket disconnections |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `twilio.call.start` | call_sid, stream_sid, format |
-| `twilio.media.process` | stream_sid, chunk_size |
-| `twilio.call.end` | call_sid, duration_ms |
-| `twilio.audio.send` | stream_sid, chunk_count |
+| Span                   | Attributes                   |
+| ---------------------- | ---------------------------- |
+| `twilio.call.start`    | call_sid, stream_sid, format |
+| `twilio.media.process` | stream_sid, chunk_size       |
+| `twilio.call.end`      | call_sid, duration_ms        |
+| `twilio.audio.send`    | stream_sid, chunk_count      |
 
 ## Related Skills
 

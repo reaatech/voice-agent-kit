@@ -53,9 +53,9 @@ const response = await client.sendRequest({
   ],
 });
 
-console.log(response.text);       // Clean TTS-ready text
-console.log(response.toolCalls);  // Any tool calls made
-console.log(response.latencyMs);  // Response time in ms
+console.log(response.text); // Clean TTS-ready text
+console.log(response.toolCalls); // Any tool calls made
+console.log(response.latencyMs); // Response time in ms
 
 await client.close();
 ```
@@ -80,33 +80,33 @@ class MCPClient {
 
 ### MCPClientConfig
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `endpoint` | `string` | — | **Required.** MCP server URL |
-| `auth` | `{ type, credentials }` | — | Authentication configuration |
-| `timeout` | `number` | `400` | Request timeout in ms |
-| `retryAttempts` | `number` | `1` | Number of retry attempts for retryable errors |
-| `retryDelay` | `number` | `100` | Delay between retries in ms |
-| `maxHistoryTurns` | `number` | `20` | Max conversation turns sent in request history |
+| Property          | Type                    | Default | Description                                    |
+| ----------------- | ----------------------- | ------- | ---------------------------------------------- |
+| `endpoint`        | `string`                | —       | **Required.** MCP server URL                   |
+| `auth`            | `{ type, credentials }` | —       | Authentication configuration                   |
+| `timeout`         | `number`                | `400`   | Request timeout in ms                          |
+| `retryAttempts`   | `number`                | `1`     | Number of retry attempts for retryable errors  |
+| `retryDelay`      | `number`                | `100`   | Delay between retries in ms                    |
+| `maxHistoryTurns` | `number`                | `20`    | Max conversation turns sent in request history |
 
 ### MCPRequestParams
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `sessionId` | `string` | Session identifier |
-| `turnId` | `string` | Turn identifier |
-| `utterance` | `string` | User utterance text |
-| `history` | `Array<{ role, content }>` | Previous conversation turns |
-| `tools` | `MCPTool[]` | Optional tool list override (uses discovered tools by default) |
+| Property    | Type                       | Description                                                    |
+| ----------- | -------------------------- | -------------------------------------------------------------- |
+| `sessionId` | `string`                   | Session identifier                                             |
+| `turnId`    | `string`                   | Turn identifier                                                |
+| `utterance` | `string`                   | User utterance text                                            |
+| `history`   | `Array<{ role, content }>` | Previous conversation turns                                    |
+| `tools`     | `MCPTool[]`                | Optional tool list override (uses discovered tools by default) |
 
 ### MCPResponse
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `text` | `string` | Sanitized response text ready for TTS |
-| `toolCalls` | `MCPToolCall[]` | Tool calls made by the agent |
-| `latencyMs` | `number` | Request round-trip latency |
-| `confidence` | `number` | Response confidence (default 0.95) |
+| Property     | Type            | Description                           |
+| ------------ | --------------- | ------------------------------------- |
+| `text`       | `string`        | Sanitized response text ready for TTS |
+| `toolCalls`  | `MCPToolCall[]` | Tool calls made by the agent          |
+| `latencyMs`  | `number`        | Request round-trip latency            |
+| `confidence` | `number`        | Response confidence (default 0.95)    |
 
 ### MCPTool
 
@@ -148,7 +148,7 @@ Retryable errors: HTTP 5xx responses, `fetch failed` network errors, `AbortError
 const client = new MCPClient({
   endpoint: 'https://...',
   retryAttempts: 3,
-  retryDelay: 200,   // 200ms between retries
+  retryDelay: 200, // 200ms between retries
   timeout: 500,
 });
 ```
@@ -156,6 +156,7 @@ const client = new MCPClient({
 ### Response Sanitization
 
 MCP responses are automatically cleaned for TTS consumption:
+
 - HTML tags removed: `<div>Hello</div>` → `Hello`
 - Markdown links stripped: `[click here](url)` → `click here`
 - HTML entities decoded: `&amp;` → `&`, `&lt;` → `<`
@@ -163,10 +164,13 @@ MCP responses are automatically cleaned for TTS consumption:
 ### Tool Discovery
 
 ```typescript
-await client.connect();               // Automatically discovers tools
+await client.connect(); // Automatically discovers tools
 const tools = client.getDiscoveredTools(); // Cached tool list
 
-console.log('Available tools:', tools.map(t => t.name));
+console.log(
+  'Available tools:',
+  tools.map((t) => t.name),
+);
 ```
 
 ## Related Packages

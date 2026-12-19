@@ -96,7 +96,11 @@ interface STTProvider {
 ```typescript
 class STTProviderInterface {
   static validateAudioChunk(chunk: AudioChunk): boolean;
-  static convertAudioFormat(chunk: AudioChunk, targetSampleRate: number, targetEncoding: string): AudioChunk;
+  static convertAudioFormat(
+    chunk: AudioChunk,
+    targetSampleRate: number,
+    targetEncoding: string,
+  ): AudioChunk;
   static mulawToLinear16(mulawBuffer: Buffer): Buffer;
 }
 ```
@@ -110,8 +114,8 @@ class DeepgramSTTProvider extends EventEmitter implements STTProvider {
 }
 
 interface DeepgramSTTOptions {
-  apiUrl?: string;           // default: 'api.deepgram.com'
-  version?: string;          // default: 'v1'
+  apiUrl?: string; // default: 'api.deepgram.com'
+  version?: string; // default: 'v1'
   reconnectAttempts?: number; // default: 3
   reconnectInterval?: number; // default: 1000ms
 }
@@ -139,7 +143,7 @@ class AWSTranscribeProvider extends EventEmitter implements STTProvider {
 
 interface AWSTranscribeConfig extends STTConfig {
   region: string;
-  languageCode?: string;               // default: 'en-US'
+  languageCode?: string; // default: 'en-US'
   vocabularyName?: string;
   showSpeakerLabels?: boolean;
   maxSpeakerLabels?: number;
@@ -158,7 +162,7 @@ class GoogleCloudSTTProvider extends EventEmitter implements STTProvider {
 
 interface GoogleCloudSTTConfig extends STTConfig {
   projectId: string;
-  languageCode?: string;               // default: 'en-US'
+  languageCode?: string; // default: 'en-US'
   alternativeLanguageCodes?: string[];
   model?: 'latest_long' | 'latest_short' | 'phone_call' | 'video';
   useEnhanced?: boolean;
@@ -251,7 +255,7 @@ Ultra-fast Whisper inference via Groq's LPU hardware. HTTP batch mode with sub-1
 import { createSTTProvider } from '@reaatech/voice-agent-stt';
 
 const stt = createSTTProvider({
-  provider: 'deepgram',            // 'deepgram' | 'aws-transcribe' | 'google-cloud-stt' | 'openai-realtime' | 'openai-whisper' | 'assemblyai' | 'groq-whisper' | 'mock'
+  provider: 'deepgram', // 'deepgram' | 'aws-transcribe' | 'google-cloud-stt' | 'openai-realtime' | 'openai-whisper' | 'assemblyai' | 'groq-whisper' | 'mock'
   config: { provider: 'deepgram', apiKey: '...' },
 });
 ```
@@ -266,8 +270,8 @@ import { STTProviderInterface } from '@reaatech/voice-agent-stt';
 // Convert Twilio mulaw 8kHz to Deepgram linear16 16kHz
 const converted = STTProviderInterface.convertAudioFormat(
   twilioChunk,
-  16000,     // target sample rate
-  'linear16' // target encoding
+  16000, // target sample rate
+  'linear16', // target encoding
 );
 ```
 

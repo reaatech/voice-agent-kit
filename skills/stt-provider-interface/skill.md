@@ -6,12 +6,12 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `stt.connect` | `z.object({ provider: z.enum(['deepgram', 'aws-transcribe', 'google-cloud']), config: z.object({ apiKey: z.string().optional(), sampleRate: z.number() }) })` | `{ connected: boolean, provider: string }` | 10 RPM |
-| `stt.streamAudio` | `z.object({ connectionId: z.string(), chunk: z.instanceof(Buffer), timestamp: z.number() })` | `{ utterances: Utterance[] }` | 1000 RPM |
-| `stt.close` | `z.object({ connectionId: z.string() })` | `{ closed: boolean }` | 60 RPM |
-| `stt.status` | `z.object({ connectionId: z.string() })` | `{ connected: boolean, latency: number, errorCount: number }` | 60 RPM |
+| Tool              | Input Schema                                                                                                                                                  | Output                                                        | Rate Limit |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
+| `stt.connect`     | `z.object({ provider: z.enum(['deepgram', 'aws-transcribe', 'google-cloud']), config: z.object({ apiKey: z.string().optional(), sampleRate: z.number() }) })` | `{ connected: boolean, provider: string }`                    | 10 RPM     |
+| `stt.streamAudio` | `z.object({ connectionId: z.string(), chunk: z.instanceof(Buffer), timestamp: z.number() })`                                                                  | `{ utterances: Utterance[] }`                                 | 1000 RPM   |
+| `stt.close`       | `z.object({ connectionId: z.string() })`                                                                                                                      | `{ closed: boolean }`                                         | 60 RPM     |
+| `stt.status`      | `z.object({ connectionId: z.string() })`                                                                                                                      | `{ connected: boolean, latency: number, errorCount: number }` | 60 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
 
 - **User intent:** Establish a streaming STT connection
 - **Tool call:**
+
   ```json
   {
     "name": "stt.connect",
@@ -32,6 +33,7 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "connected": true,
@@ -43,6 +45,7 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
 
 - **User intent:** Send audio chunks for transcription
 - **Tool call:**
+
   ```json
   {
     "name": "stt.streamAudio",
@@ -54,6 +57,7 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "utterances": [
@@ -79,6 +83,7 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
 - **User intent:** Detect when user stops speaking
 - **Behavior:** The STT provider emits an `endOfSpeech` event after configurable silence threshold (default: 500ms)
 - **Usage in pipeline:**
+
   ```typescript
   sttProvider.onEndOfSpeech(() => {
     // User finished speaking - send to MCP
@@ -90,13 +95,13 @@ Provides a unified interface for speech-to-text (STT) providers, enabling real-t
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| WebSocket disconnect | Network issue, provider restart | Auto-reconnect with exponential backoff |
-| Authentication failure | Invalid API key | Return error, do not retry |
-| Audio format mismatch | Wrong sample rate or encoding | Convert format or return error |
-| Rate limit exceeded | Too many requests | Backoff and retry with jitter |
-| Provider timeout | No response within timeout | Reconnect and resume streaming |
+| Failure                | Cause                           | Recovery                                |
+| ---------------------- | ------------------------------- | --------------------------------------- |
+| WebSocket disconnect   | Network issue, provider restart | Auto-reconnect with exponential backoff |
+| Authentication failure | Invalid API key                 | Return error, do not retry              |
+| Audio format mismatch  | Wrong sample rate or encoding   | Convert format or return error          |
+| Rate limit exceeded    | Too many requests               | Backoff and retry with jitter           |
+| Provider timeout       | No response within timeout      | Reconnect and resume streaming          |
 
 ### Recovery Strategies
 

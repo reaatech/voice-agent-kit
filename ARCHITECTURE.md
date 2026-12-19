@@ -140,13 +140,14 @@ interface S2SProvider {
 
 Default total budget: **800ms target, 1200ms hard cap**
 
-| Stage | Budget | Notes |
-|-------|--------|-------|
-| STT (final transcript) | 200ms | Deepgram Nova-2 typical: 100-150ms |
-| MCP round-trip | 400ms | Configurable per MCP server |
-| TTS first byte | 200ms | Deepgram Aura typical: 100-150ms |
+| Stage                  | Budget | Notes                              |
+| ---------------------- | ------ | ---------------------------------- |
+| STT (final transcript) | 200ms  | Deepgram Nova-2 typical: 100-150ms |
+| MCP round-trip         | 400ms  | Configurable per MCP server        |
+| TTS first byte         | 200ms  | Deepgram Aura typical: 100-150ms   |
 
 When budget is exceeded:
+
 1. Warning logged with stage label
 2. Metric emitted (`voice.latency_budget.exceeded`)
 3. Optional fallback response (configurable)

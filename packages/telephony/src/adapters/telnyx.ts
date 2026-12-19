@@ -45,10 +45,7 @@ interface TelnyxDTMFMessage {
 }
 
 type TelnyxMessage =
-  | TelnyxStartMessage
-  | TelnyxMediaMessage
-  | TelnyxStopMessage
-  | TelnyxDTMFMessage;
+  TelnyxStartMessage | TelnyxMediaMessage | TelnyxStopMessage | TelnyxDTMFMessage;
 
 interface TelnyxOutboundCommand {
   command: 'audio' | 'clear';

@@ -6,12 +6,12 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `pipeline.create` | `z.object({ sessionId: z.string(), config: z.object({ stt: z.string(), tts: z.string(), mcp: z.string() }) })` | `{ pipelineId: string, status: 'running' }` | 10 RPM |
-| `pipeline.processAudio` | `z.object({ pipelineId: z.string(), chunk: z.instanceof(Buffer) })` | `{ events: PipelineEvent[] }` | 1000 RPM |
-| `pipeline.cancel` | `z.object({ pipelineId: z.string() })` | `{ cancelled: boolean }` | 60 RPM |
-| `pipeline.status` | `z.object({ pipelineId: z.string() })` | `{ status: string, currentStage: string, latencyMs: number }` | 60 RPM |
+| Tool                    | Input Schema                                                                                                   | Output                                                        | Rate Limit |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
+| `pipeline.create`       | `z.object({ sessionId: z.string(), config: z.object({ stt: z.string(), tts: z.string(), mcp: z.string() }) })` | `{ pipelineId: string, status: 'running' }`                   | 10 RPM     |
+| `pipeline.processAudio` | `z.object({ pipelineId: z.string(), chunk: z.instanceof(Buffer) })`                                            | `{ events: PipelineEvent[] }`                                 | 1000 RPM   |
+| `pipeline.cancel`       | `z.object({ pipelineId: z.string() })`                                                                         | `{ cancelled: boolean }`                                      | 60 RPM     |
+| `pipeline.status`       | `z.object({ pipelineId: z.string() })`                                                                         | `{ status: string, currentStage: string, latencyMs: number }` | 60 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
 
 - **User intent:** Set up a new voice pipeline for a call
 - **Tool call:**
+
   ```json
   {
     "name": "pipeline.create",
@@ -33,6 +34,7 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "pipelineId": "pipe-xyz789",
@@ -44,6 +46,7 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
 
 - **User intent:** Send audio chunks to be processed
 - **Tool call:**
+
   ```json
   {
     "name": "pipeline.processAudio",
@@ -54,6 +57,7 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "events": [
@@ -75,13 +79,13 @@ Coordinates the complete voice interaction pipeline from audio input to audio ou
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Pipeline already exists | Duplicate session ID | Return existing pipeline or error |
-| Stage timeout | Provider not responding | Cancel stage, emit timeout event, use fallback |
-| Backpressure | Audio input faster than processing | Buffer with limits, drop oldest if full |
-| Cancellation during MCP | Barge-in detected | Cannot cancel MCP; complete, then handle new utterance |
-| Invalid config | Missing provider config | Return validation error with missing fields |
+| Failure                 | Cause                              | Recovery                                               |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------ |
+| Pipeline already exists | Duplicate session ID               | Return existing pipeline or error                      |
+| Stage timeout           | Provider not responding            | Cancel stage, emit timeout event, use fallback         |
+| Backpressure            | Audio input faster than processing | Buffer with limits, drop oldest if full                |
+| Cancellation during MCP | Barge-in detected                  | Cannot cancel MCP; complete, then handle new utterance |
+| Invalid config          | Missing provider config            | Return validation error with missing fields            |
 
 ### Recovery Strategies
 

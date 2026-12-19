@@ -6,12 +6,12 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `bargeIn.enable` | `z.object({ sessionId: z.string(), config: BargeInConfig })` | `{ enabled: boolean }` | 10 RPM |
-| `bargeIn.detect` | `z.object({ sessionId: z.string(), interimTranscript: z.string(), confidence: z.number() })` | `{ interrupted: boolean, action: 'continue' \| 'interrupt' }` | 1000 RPM |
-| `bargeIn.trigger` | `z.object({ sessionId: z.string(), reason: z.string() })` | `{ cancelled: boolean, ttsStopped: boolean }` | 100 RPM |
-| `bargeIn.disable` | `z.object({ sessionId: z.string() })` | `{ disabled: boolean }` | 10 RPM |
+| Tool              | Input Schema                                                                                 | Output                                                        | Rate Limit |
+| ----------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
+| `bargeIn.enable`  | `z.object({ sessionId: z.string(), config: BargeInConfig })`                                 | `{ enabled: boolean }`                                        | 10 RPM     |
+| `bargeIn.detect`  | `z.object({ sessionId: z.string(), interimTranscript: z.string(), confidence: z.number() })` | `{ interrupted: boolean, action: 'continue' \| 'interrupt' }` | 1000 RPM   |
+| `bargeIn.trigger` | `z.object({ sessionId: z.string(), reason: z.string() })`                                    | `{ cancelled: boolean, ttsStopped: boolean }`                 | 100 RPM    |
+| `bargeIn.disable` | `z.object({ sessionId: z.string() })`                                                        | `{ disabled: boolean }`                                       | 10 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 
 - **User intent:** Allow user to interrupt TTS playback
 - **Tool call:**
+
   ```json
   {
     "name": "bargeIn.enable",
@@ -33,6 +34,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "enabled": true
@@ -43,6 +45,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 
 - **User intent:** Check if interim transcript indicates user is speaking
 - **Tool call:**
+
   ```json
   {
     "name": "bargeIn.detect",
@@ -54,6 +57,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "interrupted": true,
@@ -65,6 +69,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 
 - **User intent:** Stop TTS and process user interruption
 - **Tool call:**
+
   ```json
   {
     "name": "bargeIn.trigger",
@@ -75,6 +80,7 @@ Detects user speech during TTS playback and immediately interrupts audio output 
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "cancelled": true,
@@ -86,12 +92,12 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| TTS already stopped | Race condition | Log warning, continue with new utterance |
-| False positive detection | Background noise | Tune confidence threshold, add min duration |
-| Missed detection | Low confidence threshold | Lower threshold, increase STT sensitivity |
-| WebSocket send failure | Connection closed | Cleanup session, end call |
+| Failure                  | Cause                    | Recovery                                    |
+| ------------------------ | ------------------------ | ------------------------------------------- |
+| TTS already stopped      | Race condition           | Log warning, continue with new utterance    |
+| False positive detection | Background noise         | Tune confidence threshold, add min duration |
+| Missed detection         | Low confidence threshold | Lower threshold, increase STT sensitivity   |
+| WebSocket send failure   | Connection closed        | Cleanup session, end call                   |
 
 ### Recovery Strategies
 
@@ -128,16 +134,16 @@ Detects user speech during TTS playback and immediately interrupts audio output 
 bargeIn:
   # Detection settings
   enabled: true
-  minSpeechDuration: 300    # ms of speech before triggering
-  confidenceThreshold: 0.7  # STT confidence required
-  silenceThreshold: 200     # ms silence before considering complete
-  
+  minSpeechDuration: 300 # ms of speech before triggering
+  confidenceThreshold: 0.7 # STT confidence required
+  silenceThreshold: 200 # ms silence before considering complete
+
   # Response settings
-  immediateCancel: true     # Cancel TTS immediately on detect
-  drainQueue: false         # Don't send remaining TTS chunks
-  
+  immediateCancel: true # Cancel TTS immediately on detect
+  drainQueue: false # Don't send remaining TTS chunks
+
   # Tuning
-  ignoreShortUtterances: true  # Ignore < 2 words
+  ignoreShortUtterances: true # Ignore < 2 words
   minWords: 2
 ```
 
@@ -147,18 +153,18 @@ bargeIn:
 function shouldInterrupt(interimTranscript: string, confidence: number): boolean {
   // Don't interrupt if confidence too low
   if (confidence < 0.7) return false;
-  
+
   // Don't interrupt for very short utterances (likely noise)
-  const words = interimTranscript.split(/\s+/).filter(w => w.length > 0);
+  const words = interimTranscript.split(/\s+/).filter((w) => w.length > 0);
   if (words.length < 2) return false;
-  
+
   // Interrupt for common interruption patterns
   const interruptionPatterns = [
     /\b(wait|stop|hold on|never mind|actually|no|that's not)/i,
-    /\b(let me|I want|I need|can I)\b/i
+    /\b(let me|I want|I need|can I)\b/i,
   ];
-  
-  return interruptionPatterns.some(pattern => pattern.test(interimTranscript));
+
+  return interruptionPatterns.some((pattern) => pattern.test(interimTranscript));
 }
 ```
 
@@ -184,20 +190,20 @@ function shouldInterrupt(interimTranscript: string, confidence: number): boolean
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.barge_in.count` | Counter | Total barge-in events |
-| `voice.barge_in.false_positives` | Counter | Incorrectly triggered interruptions |
-| `voice.barge_in.missed` | Counter | Missed interruptions (user repeated) |
-| `voice.barge_in.latency_ms` | Histogram | Time from speech detect to TTS cancel |
+| Metric                           | Type      | Description                           |
+| -------------------------------- | --------- | ------------------------------------- |
+| `voice.barge_in.count`           | Counter   | Total barge-in events                 |
+| `voice.barge_in.false_positives` | Counter   | Incorrectly triggered interruptions   |
+| `voice.barge_in.missed`          | Counter   | Missed interruptions (user repeated)  |
+| `voice.barge_in.latency_ms`      | Histogram | Time from speech detect to TTS cancel |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `voice.barge_in.detect` | session_id, transcript_length, confidence |
-| `voice.barge_in.trigger` | session_id, reason, tts_position_ms |
-| `voice.barge_in.cancel_tts` | session_id, chunks_cancelled |
+| Span                        | Attributes                                |
+| --------------------------- | ----------------------------------------- |
+| `voice.barge_in.detect`     | session_id, transcript_length, confidence |
+| `voice.barge_in.trigger`    | session_id, reason, tts_position_ms       |
+| `voice.barge_in.cancel_tts` | session_id, chunks_cancelled              |
 
 ## Related Skills
 

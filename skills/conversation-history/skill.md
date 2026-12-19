@@ -6,12 +6,12 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `history.build` | `z.object({ sessionId: z.string(), maxTurns: z.number().optional() })` | `{ history: Array<{role: string, content: string}> }` | 1000 RPM |
-| `history.append` | `z.object({ sessionId: z.string(), role: z.enum(['user', 'assistant']), content: z.string() })` | `{ appended: boolean, turnCount: number }` | 1000 RPM |
-| `history.clear` | `z.object({ sessionId: z.string() })` | `{ cleared: boolean }` | 100 RPM |
-| `history.getTurns` | `z.object({ sessionId: z.string(), limit: z.number().optional() })` | `{ turns: Turn[] }` | 100 RPM |
+| Tool               | Input Schema                                                                                    | Output                                                | Rate Limit |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------- |
+| `history.build`    | `z.object({ sessionId: z.string(), maxTurns: z.number().optional() })`                          | `{ history: Array<{role: string, content: string}> }` | 1000 RPM   |
+| `history.append`   | `z.object({ sessionId: z.string(), role: z.enum(['user', 'assistant']), content: z.string() })` | `{ appended: boolean, turnCount: number }`            | 1000 RPM   |
+| `history.clear`    | `z.object({ sessionId: z.string() })`                                                           | `{ cleared: boolean }`                                | 100 RPM    |
+| `history.getTurns` | `z.object({ sessionId: z.string(), limit: z.number().optional() })`                             | `{ turns: Turn[] }`                                   | 100 RPM    |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 - **User intent:** Prepare conversation history for sending to MCP server
 - **Tool call:**
+
   ```json
   {
     "name": "history.build",
@@ -29,6 +30,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "history": [
@@ -44,6 +46,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 - **User intent:** Add new user message to conversation history
 - **Tool call:**
+
   ```json
   {
     "name": "history.append",
@@ -55,6 +58,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "appended": true,
@@ -66,6 +70,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 - **User intent:** Add agent response to conversation history
 - **Tool call:**
+
   ```json
   {
     "name": "history.append",
@@ -77,6 +82,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "appended": true,
@@ -88,6 +94,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 - **User intent:** Get conversation turns for debugging or analysis
 - **Tool call:**
+
   ```json
   {
     "name": "history.getTurns",
@@ -98,6 +105,7 @@ Manages multi-turn conversation context for voice agents, building structured hi
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "turns": [
@@ -123,12 +131,12 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Session not found | Invalid sessionId | Return empty history or error |
-| Token limit exceeded | Context too long | Truncate oldest turns |
-| Invalid role | Role not 'user' or 'assistant' | Return validation error |
-| Storage error | Database unavailable | Use in-memory fallback |
+| Failure              | Cause                          | Recovery                      |
+| -------------------- | ------------------------------ | ----------------------------- |
+| Session not found    | Invalid sessionId              | Return empty history or error |
+| Token limit exceeded | Context too long               | Truncate oldest turns         |
+| Invalid role         | Role not 'user' or 'assistant' | Return validation error       |
+| Storage error        | Database unavailable           | Use in-memory fallback        |
 
 ### Recovery Strategies
 
@@ -149,8 +157,8 @@ Manages multi-turn conversation context for voice agents, building structured hi
 
 ```typescript
 interface HistoryConfig {
-  maxTurns: number;        // Default: 20
-  maxTokens: number;       // Default: 4000
+  maxTurns: number; // Default: 20
+  maxTokens: number; // Default: 4000
   truncateStrategy: 'oldest' | 'smart';
 }
 ```
@@ -165,7 +173,7 @@ function truncateHistory(history: Turn[], config: HistoryConfig): Turn[] {
   if (history.length <= config.maxTurns) {
     return history;
   }
-  
+
   // Keep most recent turns
   return history.slice(-config.maxTurns);
 }
@@ -178,7 +186,7 @@ function truncateHistory(history: Turn[], config: HistoryConfig): Turn[] {
 function smartTruncate(history: Turn[], maxTokens: number): Turn[] {
   const result: Turn[] = [];
   let tokenCount = 0;
-  
+
   // Iterate from most recent to oldest
   for (const turn of history.slice().reverse()) {
     const turnTokens = estimateTokens(turn);
@@ -189,7 +197,7 @@ function smartTruncate(history: Turn[], maxTokens: number): Turn[] {
       break;
     }
   }
-  
+
   return result;
 }
 ```
@@ -198,19 +206,19 @@ function smartTruncate(history: Turn[], maxTokens: number): Turn[] {
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.history.turns` | Histogram | Turns per session |
-| `voice.history.tokens` | Histogram | Token usage |
-| `voice.history.truncated` | Counter | Truncation events |
-| `voice.history.append` | Counter | Append operations |
+| Metric                    | Type      | Description       |
+| ------------------------- | --------- | ----------------- |
+| `voice.history.turns`     | Histogram | Turns per session |
+| `voice.history.tokens`    | Histogram | Token usage       |
+| `voice.history.truncated` | Counter   | Truncation events |
+| `voice.history.append`    | Counter   | Append operations |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `voice.history.build` | session_id, turn_count, token_count |
-| `voice.history.append` | session_id, role, content_length |
+| Span                     | Attributes                                |
+| ------------------------ | ----------------------------------------- |
+| `voice.history.build`    | session_id, turn_count, token_count       |
+| `voice.history.append`   | session_id, role, content_length          |
 | `voice.history.truncate` | session_id, turns_removed, tokens_removed |
 
 ## Related Skills

@@ -1,4 +1,5 @@
 ---
+
 agent_id: "voice-agent-kit"
 display_name: "Voice Agent Kit"
 version: "0.1.0"
@@ -13,7 +14,7 @@ confidence_threshold: 0.9
 
 voice-agent-kit is a **transport layer** for real-time voice AI agents. It handles the complete pipeline from telephony audio → STT → MCP agent → TTS → audio output, with strict latency budgets and provider-agnostic interfaces.
 
-**Key positioning**: This is the *transport*, not the *brain*. The MCP server is the brain.
+**Key positioning**: This is the _transport_, not the _brain_. The MCP server is the brain.
 
 ## Quick Start
 
@@ -50,7 +51,10 @@ voice-agent-kit/
 │   ├── stt/          # STT provider interface + adapters
 │   ├── tts/          # TTS provider interface + adapters
 │   ├── mcp-client/   # MCP client wrapper
-│   └── telephony/    # Twilio Media Streams handler
+│   ├── telephony/    # Telephony Media Streams handlers
+│   ├── webrtc/       # Browser WebSocket/Opus transport
+│   ├── simulator/    # Local voice pipeline simulator
+│   └── create-voice-agent/ # Project scaffolding CLI
 ├── infra/
 │   ├── aws/          # ECS Fargate Terraform
 │   └── gcp/          # Cloud Run Terraform
@@ -61,8 +65,8 @@ voice-agent-kit/
 ├── skills/           # Agent development skills
 ├── docs/
 │   └── LATENCY_BUDGET.md
-└── docker/
-    └── Dockerfile
+├── Dockerfile      # Production Quickstart server image
+└── docker-compose.yml # Local runtime composition
 ```
 
 ## Core Concepts
@@ -82,11 +86,11 @@ Twilio WebSocket → AudioChunk → STT → Utterance → MCP → AgentResponse 
 
 ### Latency Budget
 
-| Stage | Budget |
-|-------|--------|
-| STT | 200ms |
-| MCP | 400ms |
-| TTS | 200ms |
+| Stage     | Budget    |
+| --------- | --------- |
+| STT       | 200ms     |
+| MCP       | 400ms     |
+| TTS       | 200ms     |
 | **Total** | **800ms** |
 
 ## Agent Skills
@@ -119,17 +123,11 @@ The following skills are available for agent development:
 
 ## TypeScript & Lint Rules
 
-- **Strict mode** — `strict: true` in tsconfig.json
-- **No implicit any** — All types must be explicit
-- **ESLint** — See `eslint.config.mjs` for rules
-- **Prettier** — See `.prettierrc` for formatting
-
-### Key ESLint Rules
-
-- `@typescript-eslint/no-explicit-any` — error
-- `@typescript-eslint/no-unused-vars` — error
-- `no-console` — warn (except in dev/test)
-- `prefer-const` — error
+- **Runtime** — Node 22.18+, pnpm 12.30.1
+- **TypeScript** — strict mode, TypeScript 7 for repository typechecking
+- **Build** — tsup 9 dual ESM/CJS packages; TypeScript 6 for declaration generation
+- **Biome** — `biome.json` defines formatting and lint rules
+- **Tests** — Vitest 5 with co-located package tests
 
 ## Test Coverage
 
@@ -164,9 +162,26 @@ export default defineConfig({
     stages: { stt: 200, mcp: 400, tts: 200 },
   },
   session: { ttl: 3600, history: { maxTurns: 20, maxTokens: 4000 } },
-  bargeIn: { enabled: true, minSpeechDuration: 300, confidenceThreshold: 0.7, silenceThreshold: 0.3 },
+  bargeIn: {
+    enabled: true,
+    minSpeechDuration: 300,
+    confidenceThreshold: 0.7,
+    silenceThreshold: 0.3,
+  },
 });
 ```
+
+## CI and Releases
+
+CI uses pnpm 12.30.1 with Biome lint/format, build/typecheck, publint, declaration/export checks, dist and packed-package smoke tests, Node 22.18/24/26 tests, coverage, strict pnpm audit, Trivy, CodeQL, and Docker build/runtime-image/non-root verification.
+
+Releases use Changesets and GitHub OIDC npm trusted publishing:
+
+1. Merge an isolated fix branch with a Changeset after CI passes.
+2. Dispatch `release.yml` to create the Version Packages PR.
+3. Review and merge that PR after CI passes.
+4. Dispatch `release.yml` again to publish with npm provenance.
+5. Verify npm, tags, GitHub releases, and the idempotent GitHub Packages mirror.
 
 ## Deployment
 
@@ -182,7 +197,7 @@ docker run -p 3000:3000 --env-file .env voice-agent-kit
 ```bash
 cd infra/aws
 terraform init
-terraform plan -var="docker_image_uri=..." -var="vpc_id=..." -var="subnets=[...]"
+terraform plan -var="docker_image_uri=..." -var="vpc_id=..." -var="subnets=[...]" -var="kms_key_arn=..." -var="certificate_arn=..."
 terraform apply
 ```
 
@@ -198,6 +213,7 @@ terraform apply
 ## What This Repo Owns vs. Doesn't
 
 ### Owns
+
 - Pipeline orchestration
 - Provider interfaces
 - Latency enforcement
@@ -206,6 +222,7 @@ terraform apply
 - Configuration
 
 ### Does NOT Own
+
 - Agent logic (MCP server handles this)
 - Built-in RAG (use hybrid-rag-qdrant MCP server)
 - SIP trunking (Twilio abstracts this)

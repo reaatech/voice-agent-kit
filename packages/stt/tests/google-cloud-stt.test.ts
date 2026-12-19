@@ -15,10 +15,12 @@ vi.mock('@google-cloud/speech', () => {
   };
 
   return {
-    SpeechClient: vi.fn().mockImplementation(() => ({
-      streamingRecognize: vi.fn().mockReturnValue(mockStream),
-      close: vi.fn().mockResolvedValue(undefined),
-    })),
+    SpeechClient: vi.fn(function MockSpeechClient() {
+      return {
+        streamingRecognize: vi.fn().mockReturnValue(mockStream),
+        close: vi.fn().mockResolvedValue(undefined),
+      };
+    }),
   };
 });
 

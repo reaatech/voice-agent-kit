@@ -53,16 +53,13 @@ describe('generateProject', () => {
     expect(typeof pkg.dependencies).toBe('object');
   });
 
-  it('pins workspace dependencies to a range that resolves to the published version', async () => {
-    // Regression guard: the first npm release is 0.1.0. A caret range on a 0.x
-    // version only allows <0.2.0, so the pins must stay ^0.1.x or scaffolded
-    // projects fail to install once core is published.
+  it('pins workspace dependencies to the current published release line', async () => {
     await generateProject(dir, baseOptions());
     const pkg = (await readJson('package.json')) as { dependencies: Record<string, string> };
 
     for (const [name, range] of Object.entries(pkg.dependencies)) {
       if (name.startsWith('@reaatech/')) {
-        expect(range, `${name} pin`).toBe('^0.1.0');
+        expect(range, `${name} pin`).toBe('^0.2.0');
       }
     }
   });

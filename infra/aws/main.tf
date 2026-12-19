@@ -71,7 +71,11 @@ variable "memory" {
 variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS listener"
   type        = string
-  default     = ""
+}
+
+variable "kms_key_arn" {
+  description = "KMS key ARN for ECR and CloudWatch log encryption"
+  type        = string
 }
 
 variable "alarm_sns_topic_arn" {
@@ -89,6 +93,11 @@ resource "aws_ecr_repository" "voice_agent_kit" {
   name                 = "voice-agent-kit-${var.environment}"
   image_tag_mutability = "IMMUTABLE"
 
+  encryption_configuration {
+    encryption_type = "KMS"
+    kms_key         = var.kms_key_arn
+  }
+
   image_scanning_configuration {
     scan_on_push = true
   }
@@ -98,6 +107,7 @@ resource "aws_ecr_repository" "voice_agent_kit" {
 resource "aws_cloudwatch_log_group" "voice_agent_kit" {
   name              = "/ecs/voice-agent-kit-${var.environment}"
   retention_in_days = 30
+  kms_key_id        = var.kms_key_arn
 }
 
 # ECS task execution role
@@ -171,10 +181,13 @@ resource "aws_security_group" "voice_agent_kit" {
     security_groups = [aws_security_group.alb.id]
   }
 
+  # Speech and MCP providers use dynamic public IPs; egress is restricted to HTTPS only.
+  #tfsec:ignore:AWS-0104
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    description = "Allow HTTPS to configured speech and MCP providers"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 
@@ -250,7 +263,7 @@ resource "aws_ecs_task_definition" "voice_agent_kit" {
         }
       ]
       healthCheck = {
-        command = ["CMD-SHELL", "wget -q --spider http://localhost:3000/health || exit 1"]
+        command  = ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))\""]
         interval = 30
         timeout  = 5
         retries  = 3
@@ -274,21 +287,25 @@ resource "aws_security_group" "alb" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description     = "Allow downstream traffic to ECS tasks"
+    from_port       = 3000
+    to_port         = 3000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.voice_agent_kit.id]
   }
 }
 
 # ALB (use existing or create new)
+# Public Twilio webhook endpoint; only HTTPS is exposed and downstream access is limited to ECS.
+#tfsec:ignore:AWS-0053
 resource "aws_lb" "voice_agent_kit" {
-  count              = 1
-  name               = "voice-agent-kit-${var.environment}"
-  internal           = false
-  load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
-  subnets            = var.subnets
+  count                      = 1
+  name                       = "voice-agent-kit-${var.environment}"
+  internal                   = false
+  load_balancer_type         = "application"
+  security_groups            = [aws_security_group.alb.id]
+  subnets                    = var.subnets
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "voice_agent_kit" {

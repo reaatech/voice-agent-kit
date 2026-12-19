@@ -8,18 +8,19 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 
 ## Budget Breakdown
 
-| Stage | Default Budget | Typical P50 | Typical P90 | Typical P99 |
-|-------|---------------|-------------|-------------|-------------|
-| STT (Deepgram Nova-2) | 200ms | 100ms | 150ms | 250ms |
-| MCP round-trip | 400ms | 200ms | 350ms | 600ms |
-| TTS first byte (Deepgram Aura) | 200ms | 100ms | 150ms | 250ms |
-| **Total** | **800ms** | **400ms** | **650ms** | **1100ms** |
+| Stage                          | Default Budget | Typical P50 | Typical P90 | Typical P99 |
+| ------------------------------ | -------------- | ----------- | ----------- | ----------- |
+| STT (Deepgram Nova-2)          | 200ms          | 100ms       | 150ms       | 250ms       |
+| MCP round-trip                 | 400ms          | 200ms       | 350ms       | 600ms       |
+| TTS first byte (Deepgram Aura) | 200ms          | 100ms       | 150ms       | 250ms       |
+| **Total**                      | **800ms**      | **400ms**   | **650ms**   | **1100ms**  |
 
 ## Per-Provider Latency Characteristics
 
 ### STT Providers
 
 #### Deepgram Nova-2
+
 - **P50**: 100ms
 - **P90**: 150ms
 - **P99**: 250ms
@@ -27,6 +28,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Enable `endpointing: 300` for faster end-of-speech detection
 
 #### AWS Transcribe Streaming
+
 - **P50**: 150ms
 - **P90**: 250ms
 - **P99**: 400ms
@@ -34,6 +36,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `languageCode` to reduce processing time
 
 #### Google Cloud STT
+
 - **P50**: 120ms
 - **P90**: 200ms
 - **P99**: 350ms
@@ -41,6 +44,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `model: 'latest_short'` for lower latency
 
 #### OpenAI Realtime
+
 - **P50**: 120ms
 - **P90**: 200ms
 - **P99**: 350ms
@@ -48,6 +52,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `input_audio_transcription` model for better latency
 
 #### OpenAI Whisper (HTTP)
+
 - **P50**: 200ms
 - **P90**: 400ms
 - **P99**: 800ms
@@ -55,6 +60,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Keep audio under 25MB
 
 #### AssemblyAI
+
 - **P50**: 100ms
 - **P90**: 180ms
 - **P99**: 300ms
@@ -62,6 +68,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Set `end_utterance_silence_threshold` to 300
 
 #### Groq Whisper
+
 - **P50**: 80ms
 - **P90**: 150ms
 - **P99**: 250ms
@@ -71,6 +78,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 ### TTS Providers
 
 #### Deepgram Aura
+
 - **P50**: 100ms
 - **P90**: 150ms
 - **P99**: 250ms
@@ -78,6 +86,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `container: 'none'` to avoid WAV header overhead
 
 #### AWS Polly (Neural)
+
 - **P50**: 200ms
 - **P90**: 300ms
 - **P99**: 500ms
@@ -85,6 +94,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `Engine: 'neural'` for best quality
 
 #### Google Cloud TTS
+
 - **P50**: 150ms
 - **P90**: 250ms
 - **P99**: 400ms
@@ -92,6 +102,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use WaveNet voices for better quality
 
 #### ElevenLabs (Turbo v2.5)
+
 - **P50**: 150ms
 - **P90**: 250ms
 - **P99**: 400ms
@@ -99,6 +110,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Set `optimize_streaming_latency=4`
 
 #### Cartesia (Sonic)
+
 - **P50**: 80ms
 - **P90**: 150ms
 - **P99**: 250ms
@@ -106,6 +118,7 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 - **Tuning**: Use `encoding: pcm_mulaw` for Twilio
 
 #### OpenAI TTS
+
 - **P50**: 200ms
 - **P90**: 350ms
 - **P99**: 600ms
@@ -115,10 +128,12 @@ Voice agents require strict latency budgets to feel responsive. The target is **
 ### Speech-to-Speech Providers
 
 #### OpenAI Realtime S2S
+
 - **P50**: 300ms, **P90**: 500ms, **P99**: 800ms
 - **Notes**: Single-hop STT→LLM→TTS. Higher latency but more natural conversation.
 
 #### Gemini Live S2S
+
 - **P50**: 250ms, **P90**: 450ms, **P99**: 700ms
 - **Notes**: Google's multimodal live API. Good voice quality.
 
@@ -185,6 +200,7 @@ if (budget.isExceeded()) {
 ### Alerting
 
 Set alerts for:
+
 - P95 turn duration > 800ms
 - P99 turn duration > 1200ms
 - Latency budget exceeded rate > 5%
@@ -196,6 +212,7 @@ Set alerts for:
 - **Google Cloud TTS**: ~150ms cold start
 
 Keep connections warm in production by:
+
 - Maintaining WebSocket connections
 - Using connection pooling
 - Pre-warming on deployment
@@ -203,6 +220,7 @@ Keep connections warm in production by:
 ## Network Latency
 
 Add ~50-100ms for cross-region deployments. Deploy voice-agent-kit in the same region as your:
+
 - STT provider (Deepgram: us-east-1)
 - TTS provider (Deepgram: us-east-1)
 - MCP server

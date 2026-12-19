@@ -26,9 +26,11 @@ pnpm --filter @reaatech/voice-agent-quickstart dev
 1. In your Twilio Console, go to Phone Numbers → Manage → Active Numbers
 2. Select your phone number
 3. Under "Voice & Fax", set the webhook for "A call comes in" to:
+
    ```
    https://your-server.example.com/incoming-call
    ```
+
    (HTTP POST)
 
 4. Call the number — your voice agent answers.
@@ -46,17 +48,17 @@ Twilio PSTN → Twilio Webhook (POST /incoming-call)
 
 ## Endpoints
 
-| Method | Path             | Description                        |
-|--------|-----------------|------------------------------------|
-| POST   | `/incoming-call` | Twilio webhook — returns TwiML     |
-| GET    | `/stream`        | WebSocket upgrade — media stream   |
-| GET    | `/health`        | Health check + active session count|
+| Method | Path             | Description                         |
+| ------ | ---------------- | ----------------------------------- |
+| POST   | `/incoming-call` | Twilio webhook — returns TwiML      |
+| GET    | `/stream`        | WebSocket upgrade — media stream    |
+| GET    | `/health`        | Health check + active session count |
 
 ## Environment Variables
 
-| Variable           | Required | Default                              | Description              |
-|-------------------|----------|--------------------------------------|--------------------------|
-| `DEEPGRAM_API_KEY` | Yes      | —                                    | Deepgram STT + TTS key   |
-| `MCP_ENDPOINT`     | No       | `http://localhost:3001/api/v1/generate` | MCP server endpoint   |
-| `MCP_API_KEY`      | No       | —                                    | MCP bearer token         |
-| `PORT`             | No       | `3000`                               | Server listen port       |
+| Variable           | Required | Default                                 | Description            |
+| ------------------ | -------- | --------------------------------------- | ---------------------- |
+| `DEEPGRAM_API_KEY` | Yes      | —                                       | Deepgram STT + TTS key |
+| `MCP_ENDPOINT`     | No       | `http://localhost:3001/api/v1/generate` | MCP server endpoint    |
+| `MCP_API_KEY`      | No       | —                                       | MCP bearer token       |
+| `PORT`             | No       | `3000`                                  | Server listen port     |

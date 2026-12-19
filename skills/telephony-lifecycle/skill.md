@@ -6,13 +6,13 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `telephony.generateTwiML` | `z.object({ sessionId: z.string(), wsUrl: z.string().url() })` | `{ twiml: string }` | 100 RPM |
-| `telephony.handleConnect` | `z.object({ callSid: z.string(), from: z.string(), to: z.string() })` | `{ twiml: string, sessionId: string }` | 100 RPM |
-| `telephony.handleDisconnect` | `z.object({ callSid: z.string(), disconnectReason: z.string() })` | `{ cleaned: boolean, sessionDuration: number }` | 100 RPM |
-| `telephony.transfer` | `z.object({ callSid: z.string(), target: z.string(), type: z.enum(['warm', 'cold']) })` | `{ transferred: boolean }` | 10 RPM |
-| `telephony.hangup` | `z.object({ callSid: z.string(), reason: z.string() })` | `{ hungup: boolean }` | 10 RPM |
+| Tool                         | Input Schema                                                                            | Output                                          | Rate Limit |
+| ---------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------- |
+| `telephony.generateTwiML`    | `z.object({ sessionId: z.string(), wsUrl: z.string().url() })`                          | `{ twiml: string }`                             | 100 RPM    |
+| `telephony.handleConnect`    | `z.object({ callSid: z.string(), from: z.string(), to: z.string() })`                   | `{ twiml: string, sessionId: string }`          | 100 RPM    |
+| `telephony.handleDisconnect` | `z.object({ callSid: z.string(), disconnectReason: z.string() })`                       | `{ cleaned: boolean, sessionDuration: number }` | 100 RPM    |
+| `telephony.transfer`         | `z.object({ callSid: z.string(), target: z.string(), type: z.enum(['warm', 'cold']) })` | `{ transferred: boolean }`                      | 10 RPM     |
+| `telephony.hangup`           | `z.object({ callSid: z.string(), reason: z.string() })`                                 | `{ hungup: boolean }`                           | 10 RPM     |
 
 ## Usage Examples
 
@@ -20,6 +20,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 - **User intent:** Create TwiML response to initiate Media Stream connection
 - **Tool call:**
+
   ```json
   {
     "name": "telephony.generateTwiML",
@@ -30,6 +31,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "twiml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Response>\n  <Connect>\n    <Stream url=\"wss://voice-agent-kit.example.com/ws\" />\n  </Connect>\n</Response>"
@@ -40,6 +42,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 - **User intent:** Process inbound call and create session
 - **Tool call:**
+
   ```json
   {
     "name": "telephony.handleConnect",
@@ -51,6 +54,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "twiml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Response>\n  <Connect>\n    <Stream url=\"wss://voice-agent-kit.example.com/ws\" />\n  </Connect>\n</Response>",
@@ -62,6 +66,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 - **User intent:** Cleanup session when call ends
 - **Tool call:**
+
   ```json
   {
     "name": "telephony.handleDisconnect",
@@ -72,6 +77,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "cleaned": true,
@@ -83,6 +89,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 - **User intent:** Transfer call to a different phone number
 - **Tool call:**
+
   ```json
   {
     "name": "telephony.transfer",
@@ -94,6 +101,7 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "transferred": true
@@ -104,13 +112,13 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| TwiML generation error | Invalid WebSocket URL | Return error with validation details |
-| Session not found on disconnect | Already cleaned up | Log warning, no action needed |
-| Transfer failed | Invalid target number | Return error, keep call active |
-| Hangup failed | Call already ended | Log warning, cleanup session |
-| Twilio API error | Rate limit, auth failure | Retry with backoff, escalate if persistent |
+| Failure                         | Cause                    | Recovery                                   |
+| ------------------------------- | ------------------------ | ------------------------------------------ |
+| TwiML generation error          | Invalid WebSocket URL    | Return error with validation details       |
+| Session not found on disconnect | Already cleaned up       | Log warning, no action needed              |
+| Transfer failed                 | Invalid target number    | Return error, keep call active             |
+| Hangup failed                   | Call already ended       | Log warning, cleanup session               |
+| Twilio API error                | Rate limit, auth failure | Retry with backoff, escalate if persistent |
 
 ### Recovery Strategies
 
@@ -189,15 +197,15 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 
 ### Disconnect Reasons
 
-| Reason | Description |
-|--------|-------------|
-| `completed` | Normal call completion |
-| `answered` | Call was answered (outbound) |
-| `busy` | Called number was busy |
-| `fail` | Call failed (invalid number, etc.) |
-| `no-answer` | No one answered |
-| `canceled` | Call was canceled before answer |
-| `rejected` | Call was rejected |
+| Reason      | Description                        |
+| ----------- | ---------------------------------- |
+| `completed` | Normal call completion             |
+| `answered`  | Call was answered (outbound)       |
+| `busy`      | Called number was busy             |
+| `fail`      | Call failed (invalid number, etc.) |
+| `no-answer` | No one answered                    |
+| `canceled`  | Call was canceled before answer    |
+| `rejected`  | Call was rejected                  |
 
 ## Configuration
 
@@ -207,14 +215,14 @@ Manages the complete lifecycle of voice calls from TwiML webhook initiation thro
 # voice-agent-kit.config.ts
 telephony:
   # WebSocket endpoint
-  wsUrl: '${WS_URL}'
-  
+  wsUrl: "${WS_URL}"
+
   # TwiML settings
   twiml:
     # Add custom parameters to Stream
     parameters:
-      environment: '${ENVIRONMENT}'
-    
+      environment: "${ENVIRONMENT}"
+
     # Fallback TwiML on error
     fallback: |
       <?xml version="1.0" encoding="UTF-8"?>
@@ -222,15 +230,15 @@ telephony:
         <Say>We're sorry, but we're experiencing technical difficulties. Please try again later.</Say>
         <Hangup />
       </Response>
-  
+
   # Transfer settings
   transfer:
-    maxDuration: 3600      # Max transfer duration in seconds
-    requireConfirmation: true  # Require agent confirmation
-  
+    maxDuration: 3600 # Max transfer duration in seconds
+    requireConfirmation: true # Require agent confirmation
+
   # Call limits
   limits:
-    maxCallDuration: 3600   # 1 hour max
+    maxCallDuration: 3600 # 1 hour max
     maxConcurrentCalls: 100 # Per instance
 ```
 
@@ -240,7 +248,7 @@ telephony:
 // Handle DTMF tones from Twilio
 twilioWebSocket.on('dtmf', (event: DTMFEvent) => {
   const { digit, duration } = event;
-  
+
   // Emit as pipeline event for menu navigation
   pipeline.emit('dtmf', { digit, duration, sessionId });
 });
@@ -250,24 +258,24 @@ twilioWebSocket.on('dtmf', (event: DTMFEvent) => {
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `telephony.calls.total` | Counter | Total calls by direction (inbound/outbound) |
-| `telephony.calls.active` | Gauge | Currently active calls |
-| `telephony.calls.duration_seconds` | Histogram | Call duration |
-| `telephony.calls.disconnect_reason` | Counter | Disconnect reasons |
-| `telephony.transfers.total` | Counter | Call transfers |
-| `telephony.errors.total` | Counter | Telephony errors |
+| Metric                              | Type      | Description                                 |
+| ----------------------------------- | --------- | ------------------------------------------- |
+| `telephony.calls.total`             | Counter   | Total calls by direction (inbound/outbound) |
+| `telephony.calls.active`            | Gauge     | Currently active calls                      |
+| `telephony.calls.duration_seconds`  | Histogram | Call duration                               |
+| `telephony.calls.disconnect_reason` | Counter   | Disconnect reasons                          |
+| `telephony.transfers.total`         | Counter   | Call transfers                              |
+| `telephony.errors.total`            | Counter   | Telephony errors                            |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `telephony.connect` | call_sid, from, to, direction |
-| `telephony.twiml.generate` | session_id, ws_url |
-| `telephony.disconnect` | call_sid, reason, duration |
-| `telephony.transfer` | call_sid, target, type |
-| `telephony.hangup` | call_sid, reason |
+| Span                       | Attributes                    |
+| -------------------------- | ----------------------------- |
+| `telephony.connect`        | call_sid, from, to, direction |
+| `telephony.twiml.generate` | session_id, ws_url            |
+| `telephony.disconnect`     | call_sid, reason, duration    |
+| `telephony.transfer`       | call_sid, target, type        |
+| `telephony.hangup`         | call_sid, reason              |
 
 ## Related Skills
 

@@ -7,7 +7,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "pnpm install && pnpm -r build",
+    "build": "pnpm -r build",
     "dev": "pnpm -r --parallel dev",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
@@ -18,29 +18,31 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:dist": "node scripts/smoke-dist.mjs",
+    "smoke:packed": "node scripts/smoke-packed.mjs",
     "lint:publish": "pnpm -r --filter \"./packages/*\" exec publint --strict",
     "lint:types": "pnpm -r --filter \"./packages/*\" --filter \"!@reaatech/create-voice-agent\" exec attw --pack",
     "clean": "pnpm -r clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
+    "version-packages:ci": "changeset version && pnpm format",
     "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "^2.4.16",
-    "@changesets/changelog-github": "^0.6.0",
-    "@changesets/cli": "^2.31.0",
-    "@types/node": "^26.0.1",
-    "@vitest/coverage-v8": "^1.3.0",
-    "publint": "^0.3.5",
-    "typescript": "^6.0.3",
-    "vitest": "^1.3.0"
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@biomejs/biome": "^2.6.11",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "publint": "^0.3.25",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=10.0.0"
+    "node": ">=22.18.0",
+    "pnpm": ">=12.30.1"
   },
-  "packageManager": "pnpm@10.22.0",
+  "packageManager": "pnpm@12.30.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/reaatech/voice-agent-kit.git"
@@ -48,10 +50,5 @@
   "bugs": {
     "url": "https://github.com/reaatech/voice-agent-kit/issues"
   },
-  "homepage": "https://github.com/reaatech/voice-agent-kit#readme",
-  "pnpm": {
-    "overrides": {
-      "ws": "^8.21.0"
-    }
-  }
+  "homepage": "https://github.com/reaatech/voice-agent-kit#readme"
 }

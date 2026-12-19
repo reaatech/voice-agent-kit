@@ -276,22 +276,22 @@ function descriptionForKey(key: string): string {
 
 async function writePackageJson(projectDir: string, options: ProjectOptions): Promise<void> {
   const deps: Record<string, string> = {
-    '@reaatech/voice-agent-core': '^0.1.0',
-    '@reaatech/voice-agent-stt': '^0.1.0',
-    '@reaatech/voice-agent-tts': '^0.1.0',
-    '@reaatech/voice-agent-mcp-client': '^0.1.0',
-    fastify: '^5.8.5',
-    '@fastify/formbody': '^8.0.2',
+    '@reaatech/voice-agent-core': '^0.2.0',
+    '@reaatech/voice-agent-stt': '^0.2.0',
+    '@reaatech/voice-agent-tts': '^0.2.0',
+    '@reaatech/voice-agent-mcp-client': '^0.2.0',
+    fastify: '^5.12.10',
+    '@fastify/formbody': '^9.0.2',
     '@fastify/websocket': '^11.2.0',
   };
 
   if (options.transport === 'twilio') {
-    deps['@reaatech/voice-agent-telephony'] = '^0.1.0';
+    deps['@reaatech/voice-agent-telephony'] = '^0.2.0';
   }
 
   if (options.transport === 'webrtc') {
-    deps['@reaatech/voice-agent-webrtc'] = '^0.1.0';
-    deps.ws = '^8.20.1';
+    deps['@reaatech/voice-agent-webrtc'] = '^0.2.0';
+    deps.ws = '^8.21.0';
   }
 
   const pkg = {
@@ -309,14 +309,14 @@ async function writePackageJson(projectDir: string, options: ProjectOptions): Pr
     },
     dependencies: deps,
     devDependencies: {
-      '@types/node': '^25.6.2',
+      '@types/node': '^26.6.12',
       '@types/ws': '^8.5.10',
-      tsup: '^8.5.1',
-      tsx: '^4.20.1',
-      typescript: '^6.0.3',
+      tsup: '^9.0.0',
+      tsx: '^4.23.16',
+      typescript: '^7.1.2',
     },
     engines: {
-      node: '>=20.0.0',
+      node: '>=22.18.0',
     },
   };
 

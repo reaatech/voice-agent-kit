@@ -13,23 +13,23 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fastify/formbody": "^8.0.2",
-    "@fastify/websocket": "^11.2.0",
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/websocket": "^11.3.8",
     "@reaatech/voice-agent-core": "workspace:*",
     "@reaatech/voice-agent-mcp-client": "workspace:*",
     "@reaatech/voice-agent-stt": "workspace:*",
     "@reaatech/voice-agent-telephony": "workspace:*",
     "@reaatech/voice-agent-tts": "workspace:*",
-    "fastify": "^5.8.5"
+    "fastify": "^5.12.10"
   },
   "devDependencies": {
-    "@types/node": "^26.0.1",
-    "@types/ws": "^8.5.10",
-    "tsup": "^8.5.1",
-    "tsx": "^4.22.5",
-    "typescript": "^6.0.3"
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   }
 }

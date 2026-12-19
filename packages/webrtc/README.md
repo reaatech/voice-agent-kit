@@ -80,15 +80,15 @@ import {
 } from '@reaatech/voice-agent-webrtc';
 ```
 
-| Function | Description |
-|----------|-------------|
-| `isOpusAvailable()` | `true` if a native Opus binding is installed |
-| `encodeOpus(pcm, sampleRate, channels)` | PCM Int16 → Opus packet |
-| `decodeOpus(opus, sampleRate, channels)` | Opus packet → PCM Int16 |
-| `resample(pcm, fromRate, toRate)` | Linear PCM resampling |
-| `convertSampleFormat(...)` | Convert between PCM sample formats |
-| `interleaveToMono` / `monoToInterleave` | Channel layout conversion |
-| `changeVolume(pcm, gain)` | Apply a gain multiplier |
+| Function                                 | Description                                  |
+| ---------------------------------------- | -------------------------------------------- |
+| `isOpusAvailable()`                      | `true` if a native Opus binding is installed |
+| `encodeOpus(pcm, sampleRate, channels)`  | PCM Int16 → Opus packet                      |
+| `decodeOpus(opus, sampleRate, channels)` | Opus packet → PCM Int16                      |
+| `resample(pcm, fromRate, toRate)`        | Linear PCM resampling                        |
+| `convertSampleFormat(...)`               | Convert between PCM sample formats           |
+| `interleaveToMono` / `monoToInterleave`  | Channel layout conversion                    |
+| `changeVolume(pcm, gain)`                | Apply a gain multiplier                      |
 
 ## Related Packages
 

@@ -40,30 +40,30 @@ curl -X POST "${GRAFANA_URL}/api/dashboards/db" \
 
 ### Dashboard Sections
 
-| Row | Panels | Description |
-|-----|--------|-------------|
-| **Overview** | Active sessions, calls/min, p50/p99 latency | High-level health at a glance |
-| **Latency** | p50/p95/p99 turn latency, heatmap, stage breakdown | Identify bottlenecks in STT/MCP/TTS |
-| **Pipeline Events** | TTS first-byte, barge-in rate, budget exceeded | Pipeline event metrics and error rates |
-| **Cost** | Cumulative cost, per-minute rate, per-turn cost | Real-time cost tracking |
-| **Sessions** | Active sessions timeline, summary stats | Session lifecycle monitoring |
+| Row                 | Panels                                             | Description                            |
+| ------------------- | -------------------------------------------------- | -------------------------------------- |
+| **Overview**        | Active sessions, calls/min, p50/p99 latency        | High-level health at a glance          |
+| **Latency**         | p50/p95/p99 turn latency, heatmap, stage breakdown | Identify bottlenecks in STT/MCP/TTS    |
+| **Pipeline Events** | TTS first-byte, barge-in rate, budget exceeded     | Pipeline event metrics and error rates |
+| **Cost**            | Cumulative cost, per-minute rate, per-turn cost    | Real-time cost tracking                |
+| **Sessions**        | Active sessions timeline, summary stats            | Session lifecycle monitoring           |
 
 ### Metrics Required
 
 The dashboard queries these OpenTelemetry metrics, emitted by `voice-agent-kit`:
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice_turn_duration_ms` | Histogram | End-to-end turn duration |
-| `voice_stt_latency_ms` | Histogram | STT transcription latency |
-| `voice_mcp_latency_ms` | Histogram | MCP agent round-trip time |
-| `voice_tts_first_byte_ms` | Histogram | TTS time to first audio byte |
-| `voice_barge_in_count` | Counter | Number of barge-in events |
-| `voice_latency_budget_exceeded` | Counter | Budget exceeded by stage |
-| `voice_session_active` | UpDownCounter | Active sessions count |
-| `voice_cost_per_turn` | Histogram | Cost per turn (cents) |
-| `voice_cost_total` | Counter | Cumulative total cost (cents) |
-| `voice_cost_per_minute` | Gauge | Cost rate per minute (cents/min) |
+| Metric                          | Type          | Description                      |
+| ------------------------------- | ------------- | -------------------------------- |
+| `voice_turn_duration_ms`        | Histogram     | End-to-end turn duration         |
+| `voice_stt_latency_ms`          | Histogram     | STT transcription latency        |
+| `voice_mcp_latency_ms`          | Histogram     | MCP agent round-trip time        |
+| `voice_tts_first_byte_ms`       | Histogram     | TTS time to first audio byte     |
+| `voice_barge_in_count`          | Counter       | Number of barge-in events        |
+| `voice_latency_budget_exceeded` | Counter       | Budget exceeded by stage         |
+| `voice_session_active`          | UpDownCounter | Active sessions count            |
+| `voice_cost_per_turn`           | Histogram     | Cost per turn (cents)            |
+| `voice_cost_total`              | Counter       | Cumulative total cost (cents)    |
+| `voice_cost_per_minute`         | Gauge         | Cost rate per minute (cents/min) |
 
 ### OpenTelemetry Collector
 
@@ -87,11 +87,13 @@ otelcol --config infra/grafana/otelcol-config.yaml
 ### Troubleshooting
 
 **No data appearing:**
+
 1. Verify `voice-agent-kit` has observability enabled (`enabled: true`)
 2. Check OTLP endpoint is reachable: `curl http://localhost:4318/v1/metrics`
 3. Confirm Prometheus is scraping the OTLP metric endpoint
 4. Verify metric names match (check for prefixes/suffixes added by the collector)
 
 **Gauge metrics not showing:**
+
 - `voice_cost_per_minute` is a Gauge type and may need explicit scrape in the collector config
 - Ensure the OTel collector's Prometheus exporter supports Gauge types

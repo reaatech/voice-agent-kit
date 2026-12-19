@@ -6,12 +6,12 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `mcp.connect` | `z.object({ endpoint: z.string().url(), auth: z.object({ type: z.string(), credentials: z.record(z.string()) }).optional() })` | `{ connected: boolean, tools: MCPTool[] }` | 10 RPM |
-| `mcp.invoke` | `z.object({ sessionId: z.string(), utterance: z.string(), context: z.array(z.object({ role: z.string(), content: z.string() })).optional() })` | `{ response: AgentResponse }` | 100 RPM |
-| `mcp.disconnect` | `z.object({ connectionId: z.string() })` | `{ disconnected: boolean }` | 60 RPM |
-| `mcp.discover` | `z.object({ endpoint: z.string().url() })` | `{ tools: MCPTool[], version: string }` | 10 RPM |
+| Tool             | Input Schema                                                                                                                                   | Output                                     | Rate Limit |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------- |
+| `mcp.connect`    | `z.object({ endpoint: z.string().url(), auth: z.object({ type: z.string(), credentials: z.record(z.string()) }).optional() })`                 | `{ connected: boolean, tools: MCPTool[] }` | 10 RPM     |
+| `mcp.invoke`     | `z.object({ sessionId: z.string(), utterance: z.string(), context: z.array(z.object({ role: z.string(), content: z.string() })).optional() })` | `{ response: AgentResponse }`              | 100 RPM    |
+| `mcp.disconnect` | `z.object({ connectionId: z.string() })`                                                                                                       | `{ disconnected: boolean }`                | 60 RPM     |
+| `mcp.discover`   | `z.object({ endpoint: z.string().url() })`                                                                                                     | `{ tools: MCPTool[], version: string }`    | 10 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 
 - **User intent:** Establish connection and discover available tools
 - **Tool call:**
+
   ```json
   {
     "name": "mcp.connect",
@@ -34,6 +35,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "connected": true,
@@ -70,6 +72,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 
 - **User intent:** Process user speech through the agent
 - **Tool call:**
+
   ```json
   {
     "name": "mcp.invoke",
@@ -84,6 +87,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "response": {
@@ -99,6 +103,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 
 - **User intent:** Agent invokes a tool to complete the request
 - **Tool call:**
+
   ```json
   {
     "name": "mcp.invoke",
@@ -115,6 +120,7 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
   }
   ```
 - **Expected response (with tool call):**
+
   ```json
   {
     "response": {
@@ -143,13 +149,13 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Connection refused | MCP server down | Retry with backoff, use fallback response |
-| Timeout | Slow MCP response | Cancel request, send timeout message |
-| Authentication failure | Invalid credentials | Return error, do not retry |
-| Invalid response format | Malformed MCP response | Log error, use fallback response |
-| Tool execution error | Tool failed | Return error message to user, suggest retry |
+| Failure                 | Cause                  | Recovery                                    |
+| ----------------------- | ---------------------- | ------------------------------------------- |
+| Connection refused      | MCP server down        | Retry with backoff, use fallback response   |
+| Timeout                 | Slow MCP response      | Cancel request, send timeout message        |
+| Authentication failure  | Invalid credentials    | Return error, do not retry                  |
+| Invalid response format | Malformed MCP response | Log error, use fallback response            |
+| Tool execution error    | Tool failed            | Return error message to user, suggest retry |
 
 ### Recovery Strategies
 
@@ -189,28 +195,28 @@ Connects to any MCP (Model Context Protocol) server to process user utterances, 
 # voice-agent-kit.config.ts
 mcp:
   # Server connection
-  endpoint: '${MCP_ENDPOINT}'
-  
+  endpoint: "${MCP_ENDPOINT}"
+
   # Authentication
   auth:
-    type: 'bearer'  # or 'api_key', 'oauth', 'none'
+    type: "bearer" # or 'api_key', 'oauth', 'none'
     credentials:
-      token: '${MCP_API_KEY}'
-  
+      token: "${MCP_API_KEY}"
+
   # Timeout settings
   timeout:
-    connect: 5000      # 5 second connection timeout
-    request: 400       # 400ms per latency budget
-  
+    connect: 5000 # 5 second connection timeout
+    request: 400 # 400ms per latency budget
+
   # Retry settings
   retry:
     maxAttempts: 1
     backoffMs: 100
-  
+
   # Circuit breaker
   circuitBreaker:
     enabled: true
-    threshold: 3        # Open after 3 failures
+    threshold: 3 # Open after 3 failures
     resetTimeout: 30000 # Reset after 30s
 ```
 
@@ -219,16 +225,19 @@ mcp:
 ```typescript
 // Configurable history window
 const historyConfig = {
-  maxTurns: 10,        // Last 10 turns
-  maxTokens: 2000,     // Or 2000 tokens
-  systemPrompt: 'You are a helpful voice assistant. Keep responses concise for voice interaction.'
+  maxTurns: 10, // Last 10 turns
+  maxTokens: 2000, // Or 2000 tokens
+  systemPrompt: 'You are a helpful voice assistant. Keep responses concise for voice interaction.',
 };
 
 // Build context for MCP request
-const context = session.turns.slice(-historyConfig.maxTurns).map(turn => [
-  { role: 'user', content: turn.userUtterance },
-  { role: 'assistant', content: turn.agentResponse }
-]).flat();
+const context = session.turns
+  .slice(-historyConfig.maxTurns)
+  .map((turn) => [
+    { role: 'user', content: turn.userUtterance },
+    { role: 'assistant', content: turn.agentResponse },
+  ])
+  .flat();
 ```
 
 ### Response Post-Processing
@@ -237,8 +246,8 @@ const context = session.turns.slice(-historyConfig.maxTurns).map(turn => [
 // Strip SSML-unsafe characters before TTS
 function sanitizeForTTS(text: string): string {
   return text
-    .replace(/[<>]/g, '')           // Remove angle brackets
-    .replace(/&/g, ' and ')         // Replace ampersands
+    .replace(/[<>]/g, '') // Remove angle brackets
+    .replace(/&/g, ' and ') // Replace ampersands
     .replace(/\[([^\]]+)\]/g, '$1') // Remove brackets, keep content
     .trim();
 }
@@ -254,23 +263,23 @@ function truncateForVoice(text: string, maxLength: number = 200): string {
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.mcp.latency_ms` | Histogram | MCP round-trip time |
-| `voice.mcp.requests.total` | Counter | Total MCP requests |
-| `voice.mcp.requests.errors` | Counter | Failed requests |
-| `voice.mcp.tool_calls.total` | Counter | Tool invocations |
-| `voice.mcp.timeouts` | Counter | Request timeouts |
-| `voice.mcp.circuit_breaker.state` | Gauge | Circuit breaker state (0=closed, 1=open) |
+| Metric                            | Type      | Description                              |
+| --------------------------------- | --------- | ---------------------------------------- |
+| `voice.mcp.latency_ms`            | Histogram | MCP round-trip time                      |
+| `voice.mcp.requests.total`        | Counter   | Total MCP requests                       |
+| `voice.mcp.requests.errors`       | Counter   | Failed requests                          |
+| `voice.mcp.tool_calls.total`      | Counter   | Tool invocations                         |
+| `voice.mcp.timeouts`              | Counter   | Request timeouts                         |
+| `voice.mcp.circuit_breaker.state` | Gauge     | Circuit breaker state (0=closed, 1=open) |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `voice.mcp.connect` | endpoint, tool_count |
-| `voice.mcp.invoke` | session_id, utterance_length, context_turns |
-| `voice.mcp.tool_call` | tool_name, success |
-| `voice.mcp.error` | error_type, recoverable |
+| Span                  | Attributes                                  |
+| --------------------- | ------------------------------------------- |
+| `voice.mcp.connect`   | endpoint, tool_count                        |
+| `voice.mcp.invoke`    | session_id, utterance_length, context_turns |
+| `voice.mcp.tool_call` | tool_name, success                          |
+| `voice.mcp.error`     | error_type, recoverable                     |
 
 ## Related Skills
 

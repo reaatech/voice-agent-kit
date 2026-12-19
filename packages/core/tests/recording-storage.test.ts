@@ -1,3 +1,6 @@
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   MemoryStorage,
@@ -437,6 +440,43 @@ describe('FileSystemStorage', () => {
 
     const meta = await storage.getMeta('non-existent-session');
     expect(meta).toBeUndefined();
+  });
+
+  it('rejects session IDs that escape the recording directory', async () => {
+    const temporary = mkdtempSync(join(tmpdir(), 'voice-recording-traversal-'));
+    try {
+      const storage = new FileSystemStorage({ directory: join(temporary, 'recordings') });
+      await expect(storage.save(createRecording('../outside'))).rejects.toThrow(
+        'Invalid recording session ID',
+      );
+      await expect(storage.save(createRecording('/tmp/outside'))).rejects.toThrow(
+        'Invalid recording session ID',
+      );
+      await expect(storage.save(createRecording('..\\outside'))).rejects.toThrow(
+        'Invalid recording session ID',
+      );
+      await expect(storage.getMeta('../outside')).resolves.toBeUndefined();
+      expect(existsSync(join(temporary, 'outside'))).toBe(false);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  });
+
+  it('saves and reads a valid session inside the recording directory', async () => {
+    const temporary = mkdtempSync(join(tmpdir(), 'voice-recording-valid-'));
+    try {
+      const storage = new FileSystemStorage({ directory: join(temporary, 'recordings') });
+      const recording = createRecording('session-123');
+      const sessionDir = await storage.save(recording);
+
+      expect(sessionDir).toBe(join(temporary, 'recordings', 'session-123'));
+      expect(existsSync(join(sessionDir, 'session.json'))).toBe(true);
+      await expect(storage.getMeta('session-123')).resolves.toMatchObject({
+        sessionId: 'session-123',
+      });
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
   });
 });
 
