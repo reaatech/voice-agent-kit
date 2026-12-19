@@ -1,5 +1,11 @@
 # @reaatech/voice-agent-core
 
+## 0.2.1
+
+### Patch Changes
+
+- [#153](https://github.com/reaatech/voice-agent-kit/pull/153) [`fedb447`](https://github.com/reaatech/voice-agent-kit/commit/fedb447361eaea08153ba6f0fad96b854fc88be3) Thanks [@reaatech](https://github.com/reaatech)! - Harden MCP response sanitization with linear markup processing and use cryptographically secure WebRTC session identifiers.
+
 ## 0.2.0
 
 ### Minor Changes
