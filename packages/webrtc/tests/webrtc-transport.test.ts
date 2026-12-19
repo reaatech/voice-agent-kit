@@ -172,6 +172,23 @@ describe('WebRTCTransport', () => {
       expect(transport.getSessionId()).not.toBeNull();
     });
 
+    it('uses cryptographically secure unique session IDs', async () => {
+      const mockWs = createMockWs();
+      await transport.acceptConnection(mockWs as any);
+      const startMessage = Buffer.from(
+        JSON.stringify({ type: 'start', sampleRate: 48000, channels: 2 }),
+      );
+
+      mockWs._simulateMessage(startMessage);
+      const firstSessionId = transport.getSessionId();
+      expect(firstSessionId).toMatch(
+        /^webrtc-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      );
+
+      mockWs._simulateMessage(startMessage);
+      expect(transport.getSessionId()).not.toBe(firstSessionId);
+    });
+
     it('should handle start message with 16000Hz mono', async () => {
       const mockWs = createMockWs();
 

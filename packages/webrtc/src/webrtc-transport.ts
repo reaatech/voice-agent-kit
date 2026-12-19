@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { AudioChunk, Transport, TransportSessionMetadata } from '@reaatech/voice-agent-core';
 import debugFactory from 'debug';
 import { EventEmitter } from 'events';
@@ -335,7 +336,7 @@ export class WebRTCTransport extends EventEmitter implements Transport {
   private handleStart(message: WebRTCStartMessage): void {
     this.inputSampleRate = message.sampleRate;
     this.inputChannels = message.channels;
-    this.sessionId = `webrtc-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    this.sessionId = `webrtc-${randomUUID()}`;
 
     debug(
       'WebRTC session %s started: %dHz, %d channels',
