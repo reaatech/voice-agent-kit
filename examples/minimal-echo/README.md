@@ -5,6 +5,7 @@ This is the simplest possible voice agent — it echoes back whatever you say. U
 ## Use Case
 
 Verify the complete voice pipeline:
+
 1. Twilio Media Streams connection
 2. STT transcription
 3. TTS synthesis
@@ -72,16 +73,20 @@ import { createServer } from 'http';
 const server = createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/v1/generate') {
     let body = '';
-    req.on('data', chunk => { body += chunk; });
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
     req.on('end', () => {
       try {
         const data = JSON.parse(body);
         const utterance = data.params?.utterance || '';
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          content: [{ type: 'text', text: `You said: ${utterance}` }],
-        }));
+        res.end(
+          JSON.stringify({
+            content: [{ type: 'text', text: `You said: ${utterance}` }],
+          }),
+        );
       } catch {
         res.writeHead(400, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: 'Invalid JSON' }));
@@ -101,16 +106,19 @@ server.listen(3001, () => {
 ## Running
 
 1. Start the mock echo server:
+
    ```bash
    npx tsx mock-echo-server.ts
    ```
 
 2. Start voice-agent-kit:
+
    ```bash
    pnpm dev
    ```
 
 3. Configure Twilio webhook:
+
    ```
    https://your-ngrok-url.ngrok.io/twilio/webhook
    ```

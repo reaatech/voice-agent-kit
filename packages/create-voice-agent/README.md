@@ -24,16 +24,16 @@ Run with no project name for the interactive prompts, or pass flags to skip them
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `[project-name]` | Directory to create the project in |
-| `--quick` | Non-interactive — use defaults |
-| `--stt <provider>` | STT provider (e.g. `deepgram`, `openai`, `assemblyai`) |
-| `--tts <provider>` | TTS provider (e.g. `deepgram`, `elevenlabs`, `cartesia`) |
-| `--telephony <provider>` | Telephony provider: `twilio`, `telnyx`, `none` |
-| `--transport <type>` | Transport: `twilio` or `webrtc` |
-| `--mcp <endpoint>` | MCP endpoint URL |
-| `--skip-install` | Don't install dependencies after scaffolding |
+| Option                   | Description                                              |
+| ------------------------ | -------------------------------------------------------- |
+| `[project-name]`         | Directory to create the project in                       |
+| `--quick`                | Non-interactive — use defaults                           |
+| `--stt <provider>`       | STT provider (e.g. `deepgram`, `openai`, `assemblyai`)   |
+| `--tts <provider>`       | TTS provider (e.g. `deepgram`, `elevenlabs`, `cartesia`) |
+| `--telephony <provider>` | Telephony provider: `twilio`, `telnyx`, `none`           |
+| `--transport <type>`     | Transport: `twilio` or `webrtc`                          |
+| `--mcp <endpoint>`       | MCP endpoint URL                                         |
+| `--skip-install`         | Don't install dependencies after scaffolding             |
 
 ## Example
 

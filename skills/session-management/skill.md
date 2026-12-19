@@ -6,13 +6,13 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `session.create` | `z.object({ callSid: z.string(), config: SessionConfig })` | `{ sessionId: string, createdAt: string }` | 100 RPM |
-| `session.get` | `z.object({ sessionId: z.string() })` | `{ session: Session | null }` | 1000 RPM |
-| `session.update` | `z.object({ sessionId: z.string(), updates: Partial<Session> })` | `{ updated: boolean, session: Session }` | 1000 RPM |
-| `session.close` | `z.object({ sessionId: z.string(), reason: z.string().optional() })` | `{ closed: boolean, duration: number }` | 100 RPM |
-| `session.cleanup` | `z.object({ olderThan: z.number() })` | `{ cleaned: number }` | 10 RPM |
+| Tool              | Input Schema                                                         | Output                                     | Rate Limit |
+| ----------------- | -------------------------------------------------------------------- | ------------------------------------------ | ---------- |
+| `session.create`  | `z.object({ callSid: z.string(), config: SessionConfig })`           | `{ sessionId: string, createdAt: string }` | 100 RPM    |
+| `session.get`     | `z.object({ sessionId: z.string() })`                                | `{ session: Session                        | null }`    | 1000 RPM |
+| `session.update`  | `z.object({ sessionId: z.string(), updates: Partial<Session> })`     | `{ updated: boolean, session: Session }`   | 1000 RPM   |
+| `session.close`   | `z.object({ sessionId: z.string(), reason: z.string().optional() })` | `{ closed: boolean, duration: number }`    | 100 RPM    |
+| `session.cleanup` | `z.object({ olderThan: z.number() })`                                | `{ cleaned: number }`                      | 10 RPM     |
 
 ## Usage Examples
 
@@ -20,6 +20,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 - **User intent:** Initialize a session when Twilio call begins
 - **Tool call:**
+
   ```json
   {
     "name": "session.create",
@@ -35,6 +36,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "sessionId": "sess-abc123-def456",
@@ -46,6 +48,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 - **User intent:** Add user utterance and agent response to session
 - **Tool call:**
+
   ```json
   {
     "name": "session.update",
@@ -66,6 +69,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "updated": true,
@@ -90,6 +94,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 - **User intent:** Retrieve session context to include in MCP request
 - **Tool call:**
+
   ```json
   {
     "name": "session.get",
@@ -99,6 +104,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "session": {
@@ -127,6 +133,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 - **User intent:** Clean up session when call completes
 - **Tool call:**
+
   ```json
   {
     "name": "session.close",
@@ -137,6 +144,7 @@ Manages voice call sessions with unique session IDs, conversation history, conte
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "closed": true,
@@ -148,13 +156,13 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Session not found | Invalid sessionId or expired | Return null, suggest creating new session |
-| Session already closed | Duplicate close call | Return error, log warning |
-| TTL expired | Session inactive too long | Auto-cleanup, return not found |
-| Storage failure | Database/connection error | Retry with backoff, use in-memory fallback |
-| Concurrent updates | Race condition | Use optimistic locking or last-write-wins |
+| Failure                | Cause                        | Recovery                                   |
+| ---------------------- | ---------------------------- | ------------------------------------------ |
+| Session not found      | Invalid sessionId or expired | Return null, suggest creating new session  |
+| Session already closed | Duplicate close call         | Return error, log warning                  |
+| TTL expired            | Session inactive too long    | Auto-cleanup, return not found             |
+| Storage failure        | Database/connection error    | Retry with backoff, use in-memory fallback |
+| Concurrent updates     | Race condition               | Use optimistic locking or last-write-wins  |
 
 ### Recovery Strategies
 
@@ -189,15 +197,15 @@ Manages voice call sessions with unique session IDs, conversation history, conte
 
 ```typescript
 interface Session {
-  sessionId: string;           // UUID
-  callSid: string;             // Twilio Call SID
-  mcpEndpoint: string;         // MCP server URL
-  sttProvider: string;         // STT provider name
-  ttsProvider: string;         // TTS provider name
-  turns: Turn[];               // Conversation history
+  sessionId: string; // UUID
+  callSid: string; // Twilio Call SID
+  mcpEndpoint: string; // MCP server URL
+  sttProvider: string; // STT provider name
+  ttsProvider: string; // TTS provider name
+  turns: Turn[]; // Conversation history
   createdAt: Date;
   lastActivityAt: Date;
-  ttl: number;                 // Time-to-live in seconds
+  ttl: number; // Time-to-live in seconds
   metadata: Record<string, unknown>; // Custom data
   status: 'active' | 'closed';
 }
@@ -219,18 +227,18 @@ interface Turn {
 session:
   # Conversation history settings
   history:
-    maxTurns: 20           # Keep last 20 turns
-    maxTokens: 4000        # Or 4000 tokens (whichever is smaller)
+    maxTurns: 20 # Keep last 20 turns
+    maxTokens: 4000 # Or 4000 tokens (whichever is smaller)
     includeToolCalls: true # Include tool call details
-  
+
   # TTL settings
-  ttl: 3600                # 1 hour default
-  cleanupInterval: 300     # Check every 5 minutes
-  
+  ttl: 3600 # 1 hour default
+  cleanupInterval: 300 # Check every 5 minutes
+
   # Storage backend
   storage:
-    type: 'memory'         # or 'redis', 'postgres'
-    connectionString: '${SESSION_STORAGE_URL}'
+    type: "memory" # or 'redis', 'postgres'
+    connectionString: "${SESSION_STORAGE_URL}"
 ```
 
 ### Multi-Turn Context Management
@@ -249,7 +257,7 @@ for (const turn of session.turns.slice(-5)) {
 const mcpRequest = {
   utterance: currentUtterance,
   context: context,
-  sessionId: session.sessionId
+  sessionId: session.sessionId,
 };
 ```
 
@@ -257,23 +265,23 @@ const mcpRequest = {
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.session.active` | Gauge | Current active sessions |
-| `voice.session.created` | Counter | Sessions created |
-| `voice.session.closed` | Counter | Sessions closed |
-| `voice.session.timeout` | Counter | Sessions expired by TTL |
-| `voice.session.turn_count` | Histogram | Turns per session |
-| `voice.session.duration_seconds` | Histogram | Session duration |
+| Metric                           | Type      | Description             |
+| -------------------------------- | --------- | ----------------------- |
+| `voice.session.active`           | Gauge     | Current active sessions |
+| `voice.session.created`          | Counter   | Sessions created        |
+| `voice.session.closed`           | Counter   | Sessions closed         |
+| `voice.session.timeout`          | Counter   | Sessions expired by TTL |
+| `voice.session.turn_count`       | Histogram | Turns per session       |
+| `voice.session.duration_seconds` | Histogram | Session duration        |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `voice.session.create` | call_sid, mcp_endpoint, stt_provider |
-| `voice.session.update` | session_id, turn_count |
-| `voice.session.close` | session_id, reason, duration |
-| `voice.session.cleanup` | sessions_cleaned, older_than |
+| Span                    | Attributes                           |
+| ----------------------- | ------------------------------------ |
+| `voice.session.create`  | call_sid, mcp_endpoint, stt_provider |
+| `voice.session.update`  | session_id, turn_count               |
+| `voice.session.close`   | session_id, reason, duration         |
+| `voice.session.cleanup` | sessions_cleaned, older_than         |
 
 ## Related Skills
 

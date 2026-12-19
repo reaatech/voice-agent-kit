@@ -7,6 +7,7 @@ This example demonstrates a voice agent that uses a hybrid RAG (Retrieval-Augmen
 "Book an appointment by voice using Cal.com"
 
 The agent can:
+
 1. Understand natural language requests for appointments
 2. Search the knowledge base using hybrid search (semantic + keyword)
 3. Retrieve relevant documents and context
@@ -69,6 +70,7 @@ export default defineConfig({
 ## Running Locally
 
 1. Start the hybrid-rag-qdrant MCP server:
+
    ```bash
    cd ../hybrid-rag-qdrant
    pnpm install
@@ -76,6 +78,7 @@ export default defineConfig({
    ```
 
 2. Start voice-agent-kit:
+
    ```bash
    cd voice-agent-kit
    pnpm install
@@ -83,6 +86,7 @@ export default defineConfig({
    ```
 
 3. Configure Twilio webhook to point to your voice-agent-kit endpoint:
+
    ```
    https://your-ngrok-url.ngrok.io/twilio/webhook
    ```

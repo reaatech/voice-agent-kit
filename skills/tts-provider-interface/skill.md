@@ -6,12 +6,12 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `tts.synthesize` | `z.object({ text: z.string(), config: z.object({ provider: z.string(), voice: z.string().optional(), speed: z.number().optional() }) })` | `{ chunks: AudioChunk[], firstByteMs: number }` | 100 RPM |
-| `tts.cancel` | `z.object({ synthesisId: z.string() })` | `{ cancelled: boolean }` | 100 RPM |
-| `tts.status` | `z.object({ synthesisId: z.string() })` | `{ status: string, progress: number, chunksGenerated: number }` | 60 RPM |
-| `tts.benchmark` | `z.object({ provider: z.string(), text: z.string() })` | `{ firstByteMs: number, totalMs: number, chunkCount: number }` | 10 RPM |
+| Tool             | Input Schema                                                                                                                             | Output                                                          | Rate Limit |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---------- |
+| `tts.synthesize` | `z.object({ text: z.string(), config: z.object({ provider: z.string(), voice: z.string().optional(), speed: z.number().optional() }) })` | `{ chunks: AudioChunk[], firstByteMs: number }`                 | 100 RPM    |
+| `tts.cancel`     | `z.object({ synthesisId: z.string() })`                                                                                                  | `{ cancelled: boolean }`                                        | 100 RPM    |
+| `tts.status`     | `z.object({ synthesisId: z.string() })`                                                                                                  | `{ status: string, progress: number, chunksGenerated: number }` | 60 RPM     |
+| `tts.benchmark`  | `z.object({ provider: z.string(), text: z.string() })`                                                                                   | `{ firstByteMs: number, totalMs: number, chunkCount: number }`  | 10 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 
 - **User intent:** Convert text to streaming audio
 - **Tool call:**
+
   ```json
   {
     "name": "tts.synthesize",
@@ -33,6 +34,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
   }
   ```
 - **Expected response (streaming chunks):**
+
   ```json
   {
     "chunks": [
@@ -48,6 +50,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 
 - **User intent:** Stop TTS playback when user interrupts
 - **Tool call:**
+
   ```json
   {
     "name": "tts.cancel",
@@ -57,6 +60,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "cancelled": true
@@ -67,6 +71,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 
 - **User intent:** Measure TTS provider performance
 - **Tool call:**
+
   ```json
   {
     "name": "tts.benchmark",
@@ -77,6 +82,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "firstByteMs": 145,
@@ -89,13 +95,13 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Provider API error | Invalid text, rate limit | Retry with backoff or use fallback |
-| WebSocket disconnect | Network issue | Reconnect and resume if possible |
-| Invalid voice ID | Voice not available | Fall back to default voice |
-| Text too long | Exceeds provider limit | Truncate or split into multiple requests |
-| Synthesis timeout | Provider slow | Cancel and use fallback response |
+| Failure              | Cause                    | Recovery                                 |
+| -------------------- | ------------------------ | ---------------------------------------- |
+| Provider API error   | Invalid text, rate limit | Retry with backoff or use fallback       |
+| WebSocket disconnect | Network issue            | Reconnect and resume if possible         |
+| Invalid voice ID     | Voice not available      | Fall back to default voice               |
+| Text too long        | Exceeds provider limit   | Truncate or split into multiple requests |
+| Synthesis timeout    | Provider slow            | Cancel and use fallback response         |
 
 ### Recovery Strategies
 
@@ -154,6 +160,7 @@ Provides a unified interface for text-to-speech (TTS) providers, enabling stream
 ### Resampling Requirements
 
 All TTS output must be converted to Twilio-compatible format:
+
 - **Encoding:** mulaw (µ-law)
 - **Sample rate:** 8000 Hz
 - **Channels:** 1 (mono)
@@ -162,6 +169,7 @@ All TTS output must be converted to Twilio-compatible format:
 ### Chunk Sizing
 
 For smooth Twilio playback:
+
 - **Chunk duration:** 20ms frames
 - **Buffer size:** 160 samples per chunk (mulaw 8kHz)
 - **Max buffer:** 100ms (5 chunks) to minimize latency

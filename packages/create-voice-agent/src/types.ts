@@ -21,12 +21,7 @@ export type SttProvider =
   | 'mock';
 
 export type TtsProvider =
-  | 'deepgram'
-  | 'elevenlabs'
-  | 'cartesia'
-  | 'aws-polly'
-  | 'google-cloud-tts'
-  | 'mock';
+  'deepgram' | 'elevenlabs' | 'cartesia' | 'aws-polly' | 'google-cloud-tts' | 'mock';
 
 export type TelephonyProvider = 'twilio' | 'telnyx' | 'none';
 

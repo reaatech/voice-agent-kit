@@ -6,12 +6,12 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `audio.decode` | `z.object({ data: z.instanceof(Buffer), fromEncoding: z.enum(['mulaw', 'linear16', 'pcm']), toEncoding: z.enum(['mulaw', 'linear16', 'pcm']), sampleRate: z.number() })` | `{ audio: Buffer, encoding: string, sampleRate: number }` | 1000 RPM |
-| `audio.resample` | `z.object({ data: z.instanceof(Buffer), fromSampleRate: z.number(), toSampleRate: z.number() })` | `{ audio: Buffer, sampleRate: number }` | 1000 RPM |
-| `audio.encode` | `z.object({ data: z.instanceof(Buffer), encoding: z.enum(['mulaw', 'linear16', 'pcm']), sampleRate: z.number() })` | `{ data: Buffer }` | 1000 RPM |
-| `audio.validate` | `z.object({ data: z.instanceof(Buffer), expectedEncoding: z.string(), expectedSampleRate: z.number() })` | `{ valid: boolean, detected?: { encoding: string, sampleRate: number } }` | 100 RPM |
+| Tool             | Input Schema                                                                                                                                                             | Output                                                                    | Rate Limit |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ---------- |
+| `audio.decode`   | `z.object({ data: z.instanceof(Buffer), fromEncoding: z.enum(['mulaw', 'linear16', 'pcm']), toEncoding: z.enum(['mulaw', 'linear16', 'pcm']), sampleRate: z.number() })` | `{ audio: Buffer, encoding: string, sampleRate: number }`                 | 1000 RPM   |
+| `audio.resample` | `z.object({ data: z.instanceof(Buffer), fromSampleRate: z.number(), toSampleRate: z.number() })`                                                                         | `{ audio: Buffer, sampleRate: number }`                                   | 1000 RPM   |
+| `audio.encode`   | `z.object({ data: z.instanceof(Buffer), encoding: z.enum(['mulaw', 'linear16', 'pcm']), sampleRate: z.number() })`                                                       | `{ data: Buffer }`                                                        | 1000 RPM   |
+| `audio.validate` | `z.object({ data: z.instanceof(Buffer), expectedEncoding: z.string(), expectedSampleRate: z.number() })`                                                                 | `{ valid: boolean, detected?: { encoding: string, sampleRate: number } }` | 100 RPM    |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 - **User intent:** Convert inbound Twilio audio for provider that requires linear16
 - **Tool call:**
+
   ```json
   {
     "name": "audio.decode",
@@ -31,6 +32,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "audio": "<Buffer linear16 8kHz>",
@@ -43,6 +45,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 - **User intent:** Downsample high-sample-rate audio for Twilio
 - **Tool call:**
+
   ```json
   {
     "name": "audio.resample",
@@ -54,6 +57,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "audio": "<Buffer 8kHz audio>",
@@ -65,6 +69,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 - **User intent:** Convert TTS output to Twilio-compatible mulaw 8kHz
 - **Tool call:**
+
   ```json
   {
     "name": "audio.encode",
@@ -76,6 +81,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "data": "<Buffer mulaw 8kHz>"
@@ -86,6 +92,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 - **User intent:** Check if audio matches expected format
 - **Tool call:**
+
   ```json
   {
     "name": "audio.validate",
@@ -97,6 +104,7 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "valid": true
@@ -107,13 +115,13 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Invalid encoding | Unknown format | Return error with supported formats |
-| Sample rate mismatch | Unexpected sample rate | Auto-detect or return error |
-| Buffer too small | Incomplete audio chunk | Pad with silence or return error |
-| Conversion overflow | Values out of range | Clamp values, log warning |
-| Memory exhaustion | Very large buffer | Process in chunks, return error if too large |
+| Failure              | Cause                  | Recovery                                     |
+| -------------------- | ---------------------- | -------------------------------------------- |
+| Invalid encoding     | Unknown format         | Return error with supported formats          |
+| Sample rate mismatch | Unexpected sample rate | Auto-detect or return error                  |
+| Buffer too small     | Incomplete audio chunk | Pad with silence or return error             |
+| Conversion overflow  | Values out of range    | Clamp values, log warning                    |
+| Memory exhaustion    | Very large buffer      | Process in chunks, return error if too large |
 
 ### Recovery Strategies
 
@@ -168,23 +176,23 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 ## Conversion Matrix
 
-| From → To | Mulaw 8k | Linear16 8k | Linear16 16k | Linear16 24k | Linear16 48k |
-|-----------|----------|-------------|--------------|--------------|--------------|
-| Mulaw 8k | — | Decode | Resample+Decode | Resample+Decode | Resample+Decode |
-| Linear16 8k | Encode | — | Resample | Resample | Resample |
-| Linear16 16k | Resample+Encode | Resample | — | Resample | Resample |
-| Linear16 24k | Resample+Encode | Resample | Resample | — | Resample |
-| Linear16 48k | Resample+Encode | Resample | Resample | Resample | — |
+| From → To    | Mulaw 8k        | Linear16 8k | Linear16 16k    | Linear16 24k    | Linear16 48k    |
+| ------------ | --------------- | ----------- | --------------- | --------------- | --------------- |
+| Mulaw 8k     | —               | Decode      | Resample+Decode | Resample+Decode | Resample+Decode |
+| Linear16 8k  | Encode          | —           | Resample        | Resample        | Resample        |
+| Linear16 16k | Resample+Encode | Resample    | —               | Resample        | Resample        |
+| Linear16 24k | Resample+Encode | Resample    | Resample        | —               | Resample        |
+| Linear16 48k | Resample+Encode | Resample    | Resample        | Resample        | —               |
 
 ## Performance Considerations
 
 ### Conversion Latency
 
-| Operation | Typical Latency (per 20ms chunk) |
-|-----------|----------------------------------|
-| Mulaw ↔ Linear16 | < 1ms |
-| Resample (2x) | < 2ms |
-| Resample (3x, 6x) | < 5ms |
+| Operation         | Typical Latency (per 20ms chunk) |
+| ----------------- | -------------------------------- |
+| Mulaw ↔ Linear16  | < 1ms                            |
+| Resample (2x)     | < 2ms                            |
+| Resample (3x, 6x) | < 5ms                            |
 
 ### Memory Usage
 
@@ -203,20 +211,20 @@ Handles audio encoding and decoding between various formats (mulaw, linear16, PC
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `audio.conversions.total` | Counter | Total conversions performed |
-| `audio.conversions.errors` | Counter | Conversion errors |
-| `audio.conversions.latency_ms` | Histogram | Conversion latency |
-| `audio.resampling.total` | Counter | Resampling operations |
+| Metric                         | Type      | Description                 |
+| ------------------------------ | --------- | --------------------------- |
+| `audio.conversions.total`      | Counter   | Total conversions performed |
+| `audio.conversions.errors`     | Counter   | Conversion errors           |
+| `audio.conversions.latency_ms` | Histogram | Conversion latency          |
+| `audio.resampling.total`       | Counter   | Resampling operations       |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `audio.decode` | from_encoding, to_encoding, sample_rate, buffer_size |
-| `audio.resample` | from_rate, to_rate, buffer_size |
-| `audio.encode` | encoding, sample_rate, buffer_size |
+| Span             | Attributes                                           |
+| ---------------- | ---------------------------------------------------- |
+| `audio.decode`   | from_encoding, to_encoding, sample_rate, buffer_size |
+| `audio.resample` | from_rate, to_rate, buffer_size                      |
+| `audio.encode`   | encoding, sample_rate, buffer_size                   |
 
 ## Related Skills
 

@@ -2,25 +2,27 @@ import type { AudioChunk } from '@reaatech/voice-agent-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@aws-sdk/client-transcribe-streaming', () => ({
-  TranscribeStreamingClient: vi.fn().mockImplementation(() => ({
-    send: vi.fn().mockResolvedValue({
-      TranscriptResultStream: (async function* () {
-        yield {
-          TranscriptEvent: {
-            Transcript: {
-              Results: [
-                {
-                  Alternatives: [{ Transcript: 'hello world' }],
-                  IsPartial: false,
-                },
-              ],
+  TranscribeStreamingClient: vi.fn(function MockTranscribeStreamingClient() {
+    return {
+      send: vi.fn().mockResolvedValue({
+        TranscriptResultStream: (async function* () {
+          yield {
+            TranscriptEvent: {
+              Transcript: {
+                Results: [
+                  {
+                    Alternatives: [{ Transcript: 'hello world' }],
+                    IsPartial: false,
+                  },
+                ],
+              },
             },
-          },
-        };
-      })(),
-    }),
-    destroy: vi.fn(),
-  })),
+          };
+        })(),
+      }),
+      destroy: vi.fn(),
+    };
+  }),
   StartStreamTranscriptionCommand: vi.fn(),
   MediaEncoding: { PCM: 'pcm' },
 }));

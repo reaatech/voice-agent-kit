@@ -7,6 +7,7 @@ This example demonstrates a voice agent that uses the `agent-mesh` orchestrator 
 Multi-agent voice interaction where different specialized agents handle different aspects of a conversation.
 
 The agent mesh can:
+
 1. Route queries to specialized agents (sales, support, billing, etc.)
 2. Maintain context across agent handoffs
 3. Coordinate complex multi-step workflows
@@ -68,6 +69,7 @@ export default defineConfig({
 ## Running Locally
 
 1. Start the agent-mesh orchestrator:
+
    ```bash
    cd ../agent-mesh
    pnpm install
@@ -75,6 +77,7 @@ export default defineConfig({
    ```
 
 2. Start voice-agent-kit:
+
    ```bash
    cd voice-agent-kit
    pnpm install
@@ -82,6 +85,7 @@ export default defineConfig({
    ```
 
 3. Configure Twilio webhook:
+
    ```
    https://your-ngrok-url.ngrok.io/twilio/webhook
    ```

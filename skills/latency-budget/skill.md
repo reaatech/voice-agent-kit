@@ -6,12 +6,12 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `latency.startTurn` | `z.object({ sessionId: z.string(), turnId: z.string() })` | `{ timerId: string, budget: BudgetConfig }` | 100 RPM |
-| `latency.checkStage` | `z.object({ timerId: z.string(), stage: z.enum(['stt', 'mcp', 'tts']) })` | `{ withinBudget: boolean, elapsed: number, remaining: number }` | 1000 RPM |
-| `latency.endTurn` | `z.object({ timerId: z.string() })` | `{ totalMs: number, stageBreakdown: Record<string, number>, exceeded: boolean }` | 100 RPM |
-| `latency.configure` | `z.object({ budgets: BudgetConfig })` | `{ configured: boolean, activeBudget: BudgetConfig }` | 10 RPM |
+| Tool                 | Input Schema                                                              | Output                                                                           | Rate Limit |
+| -------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------- |
+| `latency.startTurn`  | `z.object({ sessionId: z.string(), turnId: z.string() })`                 | `{ timerId: string, budget: BudgetConfig }`                                      | 100 RPM    |
+| `latency.checkStage` | `z.object({ timerId: z.string(), stage: z.enum(['stt', 'mcp', 'tts']) })` | `{ withinBudget: boolean, elapsed: number, remaining: number }`                  | 1000 RPM   |
+| `latency.endTurn`    | `z.object({ timerId: z.string() })`                                       | `{ totalMs: number, stageBreakdown: Record<string, number>, exceeded: boolean }` | 100 RPM    |
+| `latency.configure`  | `z.object({ budgets: BudgetConfig })`                                     | `{ configured: boolean, activeBudget: BudgetConfig }`                            | 10 RPM     |
 
 ## Usage Examples
 
@@ -19,6 +19,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 
 - **User intent:** Begin tracking latency for a new voice turn
 - **Tool call:**
+
   ```json
   {
     "name": "latency.startTurn",
@@ -29,6 +30,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "timerId": "timer-xyz789",
@@ -43,6 +45,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 
 - **User intent:** Verify MCP stage is within budget
 - **Tool call:**
+
   ```json
   {
     "name": "latency.checkStage",
@@ -53,6 +56,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "withinBudget": true,
@@ -65,6 +69,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 
 - **User intent:** Complete turn tracking and get metrics
 - **Tool call:**
+
   ```json
   {
     "name": "latency.endTurn",
@@ -74,6 +79,7 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "totalMs": 720,
@@ -90,12 +96,12 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Timer not found | Invalid timerId | Return error, suggest starting new turn |
-| Stage check after end | Timer already ended | Return error with final metrics |
-| Budget misconfiguration | Invalid budget values | Validate on configure, reject invalid |
-| Clock skew | System time change | Use monotonic clock for measurements |
+| Failure                 | Cause                 | Recovery                                |
+| ----------------------- | --------------------- | --------------------------------------- |
+| Timer not found         | Invalid timerId       | Return error, suggest starting new turn |
+| Stage check after end   | Timer already ended   | Return error with final metrics         |
+| Budget misconfiguration | Invalid budget values | Validate on configure, reject invalid   |
+| Clock skew              | System time change    | Use monotonic clock for measurements    |
 
 ### Recovery Strategies
 
@@ -131,21 +137,21 @@ Enforces end-to-end latency budgets for voice interactions, tracking per-stage t
 # voice-agent-kit.config.ts
 latency:
   total:
-    target: 800ms    # Goal for P50
-    hardCap: 1200ms  # Maximum acceptable
+    target: 800ms # Goal for P50
+    hardCap: 1200ms # Maximum acceptable
   stages:
-    stt: 200ms       # Speech-to-text
-    mcp: 400ms       # MCP round-trip
-    tts: 200ms       # TTS first byte
+    stt: 200ms # Speech-to-text
+    mcp: 400ms # MCP round-trip
+    tts: 200ms # TTS first byte
 ```
 
 ### Tuning Guidance
 
-| Provider | STT Budget | TTS Budget | Notes |
-|----------|------------|------------|-------|
-| Deepgram | 150ms | 150ms | Ultra-low latency, can tighten |
-| AWS Transcribe | 250ms | 300ms | Slightly higher latency |
-| Google Cloud | 200ms | 250ms | Moderate latency |
+| Provider       | STT Budget | TTS Budget | Notes                          |
+| -------------- | ---------- | ---------- | ------------------------------ |
+| Deepgram       | 150ms      | 150ms      | Ultra-low latency, can tighten |
+| AWS Transcribe | 250ms      | 300ms      | Slightly higher latency        |
+| Google Cloud   | 200ms      | 250ms      | Moderate latency               |
 
 ### Per-Environment Adjustments
 
@@ -157,13 +163,13 @@ latency:
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.turn.duration_ms` | Histogram | End-to-end turn latency |
-| `voice.stt.latency_ms` | Histogram | STT processing time |
-| `voice.mcp.latency_ms` | Histogram | MCP round-trip time |
-| `voice.tts.first_byte_ms` | Histogram | TTS first audio byte |
-| `voice.latency_budget.exceeded` | Counter | Budget violations by stage |
+| Metric                          | Type      | Description                |
+| ------------------------------- | --------- | -------------------------- |
+| `voice.turn.duration_ms`        | Histogram | End-to-end turn latency    |
+| `voice.stt.latency_ms`          | Histogram | STT processing time        |
+| `voice.mcp.latency_ms`          | Histogram | MCP round-trip time        |
+| `voice.tts.first_byte_ms`       | Histogram | TTS first audio byte       |
+| `voice.latency_budget.exceeded` | Counter   | Budget violations by stage |
 
 ### Alerting Thresholds
 

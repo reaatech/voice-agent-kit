@@ -48,16 +48,16 @@ voice-agent-simulator mic --stt deepgram --tts deepgram --mcp mock
 
 ### Common options
 
-| Option | Description |
-|--------|-------------|
-| `-m, --mcp <endpoint>` | MCP endpoint URL or `mock` (default: `mock`) |
-| `-o, --output <path>` | Write TTS audio to a WAV file |
-| `-c, --config <path>` | Path to a `voice-agent-kit.config.ts` file |
-| `--stt-api-key <key>` / `--tts-api-key <key>` | Provider API keys |
-| `--mcp-api-key <key>` / `--mcp-timeout <ms>` | MCP auth and timeout |
-| `--tts-voice <voice>` / `--tts-speed <speed>` | TTS voice and speed |
-| `-v, --verbose` | Show the per-turn latency waterfall table |
-| `--save-session <path>` | Save transcript and metrics to JSON |
+| Option                                        | Description                                  |
+| --------------------------------------------- | -------------------------------------------- |
+| `-m, --mcp <endpoint>`                        | MCP endpoint URL or `mock` (default: `mock`) |
+| `-o, --output <path>`                         | Write TTS audio to a WAV file                |
+| `-c, --config <path>`                         | Path to a `voice-agent-kit.config.ts` file   |
+| `--stt-api-key <key>` / `--tts-api-key <key>` | Provider API keys                            |
+| `--mcp-api-key <key>` / `--mcp-timeout <ms>`  | MCP auth and timeout                         |
+| `--tts-voice <voice>` / `--tts-speed <speed>` | TTS voice and speed                          |
+| `-v, --verbose`                               | Show the per-turn latency waterfall table    |
+| `--save-session <path>`                       | Save transcript and metrics to JSON          |
 
 ## Programmatic API
 

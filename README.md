@@ -132,20 +132,18 @@ const pipeline = createPipeline({
 
 ## Packages
 
-
-| Package                                                     | Description                                                                       |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`@reaatech/voice-agent-core`](./packages/core)             | Pipeline orchestrator, session management, latency enforcement, config, and types |
-| [`@reaatech/voice-agent-stt`](./packages/stt)               | Speech-to-text provider interface with 11 adapters: Deepgram, OpenAI, AssemblyAI, Groq, AWS, Google, and more |
-| [`@reaatech/voice-agent-tts`](./packages/tts)               | Text-to-speech provider interface with 6 adapters: Deepgram, ElevenLabs, Cartesia, AWS, Google, and more |
-| [`@reaatech/voice-agent-mcp-client`](./packages/mcp-client) | JSON-RPC 2.0 MCP client with tool discovery and response sanitization             |
-| [`@reaatech/voice-agent-telephony`](./packages/telephony)   | Multi-provider telephony handler (Twilio, Telnyx, SignalWire, Vonage) with barge-in detection |
-| [`@reaatech/voice-agent-webrtc`](./packages/webrtc)         | WebRTC browser transport with Opus codec support                                  |
-| [`@reaatech/voice-agent-simulator`](./packages/simulator)   | Local dev runner for testing voice agents without a phone number or cloud creds   |
-| [`@reaatech/create-voice-agent`](./packages/create-voice-agent) | Project scaffolding CLI to bootstrap new voice agent projects                   |
+| Package                                                         | Description                                                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [`@reaatech/voice-agent-core`](./packages/core)                 | Pipeline orchestrator, session management, latency enforcement, config, and types                             |
+| [`@reaatech/voice-agent-stt`](./packages/stt)                   | Speech-to-text provider interface with 11 adapters: Deepgram, OpenAI, AssemblyAI, Groq, AWS, Google, and more |
+| [`@reaatech/voice-agent-tts`](./packages/tts)                   | Text-to-speech provider interface with 6 adapters: Deepgram, ElevenLabs, Cartesia, AWS, Google, and more      |
+| [`@reaatech/voice-agent-mcp-client`](./packages/mcp-client)     | JSON-RPC 2.0 MCP client with tool discovery and response sanitization                                         |
+| [`@reaatech/voice-agent-telephony`](./packages/telephony)       | Multi-provider telephony handler (Twilio, Telnyx, SignalWire, Vonage) with barge-in detection                 |
+| [`@reaatech/voice-agent-webrtc`](./packages/webrtc)             | WebRTC browser transport with Opus codec support                                                              |
+| [`@reaatech/voice-agent-simulator`](./packages/simulator)       | Local dev runner for testing voice agents without a phone number or cloud creds                               |
+| [`@reaatech/create-voice-agent`](./packages/create-voice-agent) | Project scaffolding CLI to bootstrap new voice agent projects                                                 |
 
 ## Latency Budget
-
 
 | Stage     | Budget    | Notes                                                |
 | --------- | --------- | ---------------------------------------------------- |

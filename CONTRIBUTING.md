@@ -5,6 +5,7 @@ This guide covers how to contribute to voice-agent-kit, including adding new STT
 ## Development Setup
 
 1. **Clone and install**:
+
    ```bash
    git clone https://github.com/your-org/voice-agent-kit.git
    cd voice-agent-kit
@@ -12,12 +13,14 @@ This guide covers how to contribute to voice-agent-kit, including adding new STT
    ```
 
 2. **Set up environment**:
+
    ```bash
    cp .env.example .env
    # Edit .env with your API keys
    ```
 
 3. **Start development**:
+
    ```bash
    pnpm dev
    ```
@@ -34,7 +37,7 @@ voice-agent-kit ships with Deepgram, OpenAI, AssemblyAI, AWS Transcribe, Google 
 
    export class YourSTTProvider implements STTProvider {
      readonly name = 'your-provider';
-     
+
      async connect(config: STTConfig): Promise<void> {
        // Connection logic
      }
@@ -85,6 +88,7 @@ voice-agent-kit ships with Deepgram, OpenAI, AssemblyAI, AWS Transcribe, Google 
    ```
 
 5. **Run tests**:
+
    ```bash
    pnpm test
    ```
@@ -151,6 +155,7 @@ HTTP-based providers (ElevenLabs, Cartesia, OpenAI, AssemblyAI, Groq) use built-
    - Output service URL/name for CI/CD
 
 3. **Add validation**:
+
    ```bash
    cd infra/your-platform
    terraform init
@@ -161,6 +166,7 @@ HTTP-based providers (ElevenLabs, Cartesia, OpenAI, AssemblyAI, Groq) use built-
 ## Provider Interface Compliance
 
 All STT/TTS providers should include tests that verify:
+
 - Interface implementation
 - Audio format handling
 - Error handling
@@ -182,6 +188,7 @@ pnpm test
 ## Pull Request Process
 
 1. **Create feature branch**:
+
    ```bash
    git checkout -b feature/your-feature
    ```
@@ -189,6 +196,7 @@ pnpm test
 2. **Make changes** with tests
 
 3. **Run CI checks**:
+
    ```bash
    pnpm lint
    pnpm typecheck
@@ -206,11 +214,13 @@ pnpm test
 ## Testing
 
 ### Unit Tests
+
 ```bash
 pnpm test
 ```
 
 ### Coverage
+
 ```bash
 pnpm test:coverage
 ```

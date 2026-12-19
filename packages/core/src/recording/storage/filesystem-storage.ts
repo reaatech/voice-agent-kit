@@ -1,6 +1,6 @@
 import { readdirSync, statSync } from 'fs';
 import { mkdir, writeFile } from 'fs/promises';
-import { join } from 'path';
+import { join, resolve, sep } from 'path';
 
 import type { CallRecording } from '../../types/index.js';
 import { writeSessionJson, writeTranscriptFile, writeWavFile } from '../wav-writer.js';
@@ -15,12 +15,27 @@ export class FileSystemStorage {
   private readonly maxFiles: number;
 
   constructor(options: FileSystemStorageOptions) {
-    this.directory = options.directory;
+    this.directory = resolve(options.directory);
     this.maxFiles = options.maxFiles ?? 500;
   }
 
+  private getSessionDirectory(sessionId: string): string {
+    if (
+      !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(sessionId) ||
+      sessionId === '.' ||
+      sessionId === '..'
+    ) {
+      throw new Error('Invalid recording session ID');
+    }
+    const sessionDir = resolve(this.directory, sessionId);
+    if (!sessionDir.startsWith(`${this.directory}${sep}`)) {
+      throw new Error('Recording session path escapes storage directory');
+    }
+    return sessionDir;
+  }
+
   async save(recording: CallRecording): Promise<string> {
-    const sessionDir = join(this.directory, recording.sessionId);
+    const sessionDir = this.getSessionDirectory(recording.sessionId);
     await mkdir(sessionDir, { recursive: true });
 
     const results: string[] = [];
@@ -93,8 +108,8 @@ export class FileSystemStorage {
   }
 
   async getMeta(sessionId: string): Promise<CallRecording | undefined> {
-    const sessionFile = join(this.directory, sessionId, 'session.json');
     try {
+      const sessionFile = join(this.getSessionDirectory(sessionId), 'session.json');
       const { readFile } = await import('fs/promises');
       const content = await readFile(sessionFile, 'utf-8');
       return JSON.parse(content) as CallRecording;

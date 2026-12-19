@@ -6,13 +6,13 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 ## MCP Tools
 
-| Tool | Input Schema | Output | Rate Limit |
-|------|-------------|--------|------------|
-| `sanitize.forTTS` | `z.object({ text: z.string(), options: SanitizeOptions.optional() })` | `{ sanitized: string, warnings: string[] }` | 1000 RPM |
-| `sanitize.stripMarkdown` | `z.object({ text: z.string() })` | `{ text: string }` | 1000 RPM |
-| `sanitize.stripSSML` | `z.object({ text: z.string() })` | `{ text: string }` | 1000 RPM |
-| `sanitize.truncate` | `z.object({ text: z.string(), maxLength: z.number() })` | `{ text: string, truncated: boolean }` | 1000 RPM |
-| `sanitize.validate` | `z.object({ text: z.string() })` | `{ valid: boolean, issues: string[] }` | 1000 RPM |
+| Tool                     | Input Schema                                                          | Output                                      | Rate Limit |
+| ------------------------ | --------------------------------------------------------------------- | ------------------------------------------- | ---------- |
+| `sanitize.forTTS`        | `z.object({ text: z.string(), options: SanitizeOptions.optional() })` | `{ sanitized: string, warnings: string[] }` | 1000 RPM   |
+| `sanitize.stripMarkdown` | `z.object({ text: z.string() })`                                      | `{ text: string }`                          | 1000 RPM   |
+| `sanitize.stripSSML`     | `z.object({ text: z.string() })`                                      | `{ text: string }`                          | 1000 RPM   |
+| `sanitize.truncate`      | `z.object({ text: z.string(), maxLength: z.number() })`               | `{ text: string, truncated: boolean }`      | 1000 RPM   |
+| `sanitize.validate`      | `z.object({ text: z.string() })`                                      | `{ valid: boolean, issues: string[] }`      | 1000 RPM   |
 
 ## Usage Examples
 
@@ -20,6 +20,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 - **User intent:** Clean MCP response before sending to TTS
 - **Tool call:**
+
   ```json
   {
     "name": "sanitize.forTTS",
@@ -29,6 +30,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "sanitized": "I found 3 articles about your query. The first one from Nature says...",
@@ -40,6 +42,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 - **User intent:** Remove all Markdown while preserving readable text
 - **Tool call:**
+
   ```json
   {
     "name": "sanitize.stripMarkdown",
@@ -49,6 +52,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "text": "Check out this bold and this italic text with a link"
@@ -59,6 +63,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 - **User intent:** Remove SSML markup from response
 - **Tool call:**
+
   ```json
   {
     "name": "sanitize.stripSSML",
@@ -68,6 +73,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "text": "Hello  welcome to our service"
@@ -78,6 +84,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 - **User intent:** Shorten response to fit voice time constraints
 - **Tool call:**
+
   ```json
   {
     "name": "sanitize.truncate",
@@ -88,6 +95,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "text": "Here are the main points from the article. First, climate change is affecting weather patterns globally. Second, renewable energy adoption is accelerating...",
@@ -99,6 +107,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 - **User intent:** Check if text contains problematic characters
 - **Tool call:**
+
   ```json
   {
     "name": "sanitize.validate",
@@ -108,6 +117,7 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
   }
   ```
 - **Expected response:**
+
   ```json
   {
     "valid": false,
@@ -122,11 +132,11 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 ### Known Failure Modes
 
-| Failure | Cause | Recovery |
-|---------|-------|----------|
-| Empty text | No content to sanitize | Return empty string |
-| Invalid encoding | Non-UTF8 characters | Attempt to decode or reject |
-| Unbalanced tags | Malformed SSML | Strip to balanced state |
+| Failure          | Cause                  | Recovery                    |
+| ---------------- | ---------------------- | --------------------------- |
+| Empty text       | No content to sanitize | Return empty string         |
+| Invalid encoding | Non-UTF8 characters    | Attempt to decode or reject |
+| Unbalanced tags  | Malformed SSML         | Strip to balanced state     |
 
 ### Recovery Strategies
 
@@ -140,23 +150,23 @@ Cleans and transforms MCP agent responses for optimal text-to-speech output, rem
 
 ```typescript
 interface SanitizeOptions {
-  removeUrls: boolean;           // Default: true
-  removeEmails: boolean;         // Default: true
-  removePhoneNumbers: boolean;    // Default: true
-  removeSpecialChars: boolean;    // Default: false
-  maxLength: number;              // Default: 500
+  removeUrls: boolean; // Default: true
+  removeEmails: boolean; // Default: true
+  removePhoneNumbers: boolean; // Default: true
+  removeSpecialChars: boolean; // Default: false
+  maxLength: number; // Default: 500
 }
 ```
 
 ### Dangerous Content Patterns
 
-| Pattern | Example | Action |
-|---------|---------|--------|
-| URLs | `https://example.com` | Remove or spell out |
-| Emails | `user@domain.com` | Remove or mask |
-| Phone numbers | `+1-555-123-4567` | Remove or mask |
-| SSML tags | `<break time='1s'/>` | Strip to plain text |
-| Special chars | `&amp;` `&lt;` `&gt;` | Decode or remove |
+| Pattern       | Example               | Action              |
+| ------------- | --------------------- | ------------------- |
+| URLs          | `https://example.com` | Remove or spell out |
+| Emails        | `user@domain.com`     | Remove or mask      |
+| Phone numbers | `+1-555-123-4567`     | Remove or mask      |
+| SSML tags     | `<break time='1s'/>`  | Strip to plain text |
+| Special chars | `&amp;` `&lt;` `&gt;` | Decode or remove    |
 
 ## TTS Optimization
 
@@ -166,18 +176,18 @@ interface SanitizeOptions {
 // Before TTS
 const optimizations: Record<string, string> = {
   // Expand abbreviations
-  "Dr.": "Doctor",
-  "Mr.": "Mister",
-  "St.": "Street",
+  'Dr.': 'Doctor',
+  'Mr.': 'Mister',
+  'St.': 'Street',
 
   // Fix common TTS issues (apply only to standalone symbols)
-  " $": " dollars",
-  " %": " percent",
+  ' $': ' dollars',
+  ' %': ' percent',
 
   // Remove problematic characters
-  "*": "",   // Markdown emphasis
-  "#": "",   // Markdown headers
-  "> ": "",   // Blockquotes (with trailing space to avoid mid-sentence)
+  '*': '', // Markdown emphasis
+  '#': '', // Markdown headers
+  '> ': '', // Blockquotes (with trailing space to avoid mid-sentence)
 };
 ```
 
@@ -188,7 +198,7 @@ const optimizations: Record<string, string> = {
 function chunkForVoice(text: string, maxLength: number = 200): string[] {
   const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
   const chunks: string[] = [];
-  let current = "";
+  let current = '';
 
   for (const sentence of sentences) {
     if ((current + sentence).length > maxLength && current) {
@@ -209,15 +219,17 @@ function chunkForVoice(text: string, maxLength: number = 200): string[] {
 ```typescript
 // Adjust punctuation for natural speech
 function adjustPunctuation(text: string): string {
-  return text
-    // Replace colons with pauses
-    .replace(/:/g, ", ")
-    // Reduce multiple exclamation marks
-    .replace(/!{2,}/g, "!")
-    // Remove semicolons (confuse TTS)
-    .replace(/;/g, ", ")
-    // Handle parentheses (often mispronounced)
-    .replace(/\(([^)]+)\)/g, "$1");
+  return (
+    text
+      // Replace colons with pauses
+      .replace(/:/g, ', ')
+      // Reduce multiple exclamation marks
+      .replace(/!{2,}/g, '!')
+      // Remove semicolons (confuse TTS)
+      .replace(/;/g, ', ')
+      // Handle parentheses (often mispronounced)
+      .replace(/\(([^)]+)\)/g, '$1')
+  );
 }
 ```
 
@@ -225,20 +237,20 @@ function adjustPunctuation(text: string): string {
 
 ### Key Metrics
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.sanitize.length_reduction` | Histogram | Characters removed |
-| `voice.sanitize.truncated` | Counter | Truncation events |
-| `voice.sanitize.warnings` | Counter | Sanitization warnings |
-| `voice.sanitize.invalid` | Counter | Invalid input detected |
+| Metric                            | Type      | Description            |
+| --------------------------------- | --------- | ---------------------- |
+| `voice.sanitize.length_reduction` | Histogram | Characters removed     |
+| `voice.sanitize.truncated`        | Counter   | Truncation events      |
+| `voice.sanitize.warnings`         | Counter   | Sanitization warnings  |
+| `voice.sanitize.invalid`          | Counter   | Invalid input detected |
 
 ### Tracing
 
-| Span | Attributes |
-|------|------------|
-| `voice.sanitize.full` | input_length, output_length, warnings_count |
-| `voice.sanitize.truncate` | original_length, max_length, truncated |
-| `voice.sanitize.strip` | pattern_type, replacements |
+| Span                      | Attributes                                  |
+| ------------------------- | ------------------------------------------- |
+| `voice.sanitize.full`     | input_length, output_length, warnings_count |
+| `voice.sanitize.truncate` | original_length, max_length, truncated      |
+| `voice.sanitize.strip`    | pattern_type, replacements                  |
 
 ## Related Skills
 

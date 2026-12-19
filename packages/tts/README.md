@@ -68,7 +68,10 @@ for await (const chunk of tts.synthesize('Hello, how can I help you today?', {
 ```typescript
 interface TTSProvider {
   readonly name: string;
-  synthesize(text: string, config: DeepgramTTSConfig | AWSPollyConfig | GoogleCloudTTSConfig): AsyncIterable<AudioChunk>;
+  synthesize(
+    text: string,
+    config: DeepgramTTSConfig | AWSPollyConfig | GoogleCloudTTSConfig,
+  ): AsyncIterable<AudioChunk>;
   readonly supportsStreaming: boolean;
   readonly firstByteLatencyMs: number | null;
   cancel(): void;
@@ -86,10 +89,10 @@ class TTSProviderInterface {
 }
 ```
 
-| Method | Description |
-|--------|-------------|
-| `formatAudioForTwilio` | Converts any audio chunk to mulaw 8kHz for Twilio Media Streams |
-| `createSilenceChunk` | Creates a mulaw silence buffer of specified duration (default 8kHz) |
+| Method                  | Description                                                          |
+| ----------------------- | -------------------------------------------------------------------- |
+| `formatAudioForTwilio`  | Converts any audio chunk to mulaw 8kHz for Twilio Media Streams      |
+| `createSilenceChunk`    | Creates a mulaw silence buffer of specified duration (default 8kHz)  |
 | `chunkTextForStreaming` | Splits long text at sentence boundaries for sentence-by-sentence TTS |
 
 ### DeepgramTTSProvider
@@ -103,15 +106,15 @@ class DeepgramTTSProvider implements TTSProvider {
 }
 
 interface DeepgramTTSOptions {
-  apiUrl?: string;   // default: 'api.deepgram.com'
-  version?: string;  // default: 'v1'
+  apiUrl?: string; // default: 'api.deepgram.com'
+  version?: string; // default: 'v1'
 }
 
 interface DeepgramTTSConfig extends TTSConfig {
   model?: 'aura';
-  voice?: string;        // e.g., 'asteria', 'luna', 'stella', 'arcas'
+  voice?: string; // e.g., 'asteria', 'luna', 'stella', 'arcas'
   encoding?: 'mulaw' | 'linear16' | 'pcm';
-  sampleRate?: number;   // 8000, 16000, 24000, 48000
+  sampleRate?: number; // 8000, 16000, 24000, 48000
   container?: 'none' | 'wav';
 }
 ```
@@ -130,17 +133,17 @@ class AWSPollyProvider extends EventEmitter implements TTSProvider {
 }
 
 interface AWSPollyOptions {
-  region?: string;          // default: 'us-east-1'
-  defaultVoiceId?: string;  // default: 'Joanna'
-  defaultEngine?: Engine;   // default: NEURAL
+  region?: string; // default: 'us-east-1'
+  defaultVoiceId?: string; // default: 'Joanna'
+  defaultEngine?: Engine; // default: NEURAL
 }
 
 interface AWSPollyConfig extends TTSConfig {
   region: string;
-  voiceId?: string;          // Joanna, Matthew, Salli, etc.
+  voiceId?: string; // Joanna, Matthew, Salli, etc.
   engine?: 'standard' | 'neural';
   languageCode?: string;
-  sampleRate?: number;       // 8000, 16000, 22050
+  sampleRate?: number; // 8000, 16000, 22050
   textType?: 'text' | 'ssml';
 }
 ```
@@ -162,14 +165,14 @@ interface GoogleCloudTTSOptions {
 
 interface GoogleCloudTTSConfig extends TTSConfig {
   projectId: string;
-  voiceName?: string;              // e.g., 'en-US-Standard-A'
-  languageCode?: string;           // e.g., 'en-US'
+  voiceName?: string; // e.g., 'en-US-Standard-A'
+  languageCode?: string; // e.g., 'en-US'
   ssmlGender?: 'MALE' | 'FEMALE' | 'NEUTRAL';
   audioEncoding?: 'MP3' | 'LINEAR16' | 'OGG_OPUS' | 'MULAW' | 'ALAW';
   sampleRateHertz?: number;
-  speakingRate?: number;           // 0.25–4.0
-  pitch?: number;                  // -20.0–20.0
-  volumeGainDb?: number;           // -96.0–16.0
+  speakingRate?: number; // 0.25–4.0
+  pitch?: number; // -20.0–20.0
+  volumeGainDb?: number; // -96.0–16.0
 }
 ```
 
@@ -224,7 +227,7 @@ Ultra-low latency streaming adapter with Sonic model and emotion control. Sub-10
 import { createTTSProvider } from '@reaatech/voice-agent-tts';
 
 const tts = createTTSProvider({
-  provider: 'deepgram',             // 'deepgram' | 'aws-polly' | 'google-cloud-tts' | 'elevenlabs' | 'cartesia'
+  provider: 'deepgram', // 'deepgram' | 'aws-polly' | 'google-cloud-tts' | 'elevenlabs' | 'cartesia'
   config: { provider: 'deepgram', apiKey: '...' },
 });
 ```

@@ -38,7 +38,11 @@ pnpm add @reaatech/voice-agent-core @opentelemetry/api
 ## Quick Start
 
 ```typescript
-import { createPipeline, createLatencyBudget, initializeSessionManager } from '@reaatech/voice-agent-core';
+import {
+  createPipeline,
+  createLatencyBudget,
+  initializeSessionManager,
+} from '@reaatech/voice-agent-core';
 
 const sessionManager = initializeSessionManager({
   defaultTTL: 3600,
@@ -53,7 +57,7 @@ const latencyEnforcer = new LatencyBudgetEnforcer(
     stt: 200,
     mcp: 400,
     tts: 200,
-  })
+  }),
 );
 
 const pipeline = createPipeline({
@@ -75,22 +79,22 @@ pipeline.on('pipeline:turn:end', (event) => {
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `AudioChunk` | Raw audio buffer with sample rate, encoding, channels, timestamp |
-| `Utterance` | Transcribed text with confidence, isFinal flag, timestamp |
-| `AgentResponse` | MCP agent output: text, tool calls, latency |
-| `Session` | Multi-turn session with ID, TTL, conversation turns, status |
-| `Turn` | Single conversation turn: user utterance, agent response, latency |
-| `PipelineEvent` | Typed event from the pipeline with sessionId, turnId, data |
-| `LatencyBudget` | Per-stage timing targets and hard caps |
+| Type                  | Description                                                            |
+| --------------------- | ---------------------------------------------------------------------- |
+| `AudioChunk`          | Raw audio buffer with sample rate, encoding, channels, timestamp       |
+| `Utterance`           | Transcribed text with confidence, isFinal flag, timestamp              |
+| `AgentResponse`       | MCP agent output: text, tool calls, latency                            |
+| `Session`             | Multi-turn session with ID, TTL, conversation turns, status            |
+| `Turn`                | Single conversation turn: user utterance, agent response, latency      |
+| `PipelineEvent`       | Typed event from the pipeline with sessionId, turnId, data             |
+| `LatencyBudget`       | Per-stage timing targets and hard caps                                 |
 | `VoiceAgentKitConfig` | Complete kit configuration (MCP, STT, TTS, latency, session, barge-in) |
-| `Transport` | Pluggable transport layer interface |
-| `S2SProvider` | Speech-to-speech provider interface |
-| `VADProvider` | Voice activity detection provider interface |
-| `RecordingConfig` | Call recording configuration |
-| `CostTrackingConfig` | Per-call cost tracking configuration |
-| `PipelineMode` | Pipeline mode: 'staged' or 'speech-to-speech' |
+| `Transport`           | Pluggable transport layer interface                                    |
+| `S2SProvider`         | Speech-to-speech provider interface                                    |
+| `VADProvider`         | Voice activity detection provider interface                            |
+| `RecordingConfig`     | Call recording configuration                                           |
+| `CostTrackingConfig`  | Per-call cost tracking configuration                                   |
+| `PipelineMode`        | Pipeline mode: 'staged' or 'speech-to-speech'                          |
 
 ### Pipeline
 
@@ -107,22 +111,22 @@ class Pipeline extends EventEmitter {
 
 Pipeline events:
 
-| Event | Description |
-|-------|-------------|
-| `pipeline:start` | Session started |
-| `pipeline:stt:start` | STT processing begun for a turn |
-| `pipeline:stt:interim` | Interim (non-final) transcript received |
-| `pipeline:stt:final` | Final transcript received |
-| `pipeline:stt:eos` | End-of-speech detected |
-| `pipeline:mcp:request` | Request sent to MCP server |
-| `pipeline:mcp:response` | Response received from MCP server |
-| `pipeline:tts:start` | TTS synthesis begun |
-| `pipeline:tts:first_byte` | First audio byte emitted from TTS |
-| `pipeline:tts:chunk` | Audio chunk emitted |
-| `pipeline:tts:complete` | TTS synthesis complete |
-| `pipeline:turn:end` | Turn complete with latency metrics |
-| `pipeline:error` | Error at any stage |
-| `pipeline:end` | Session ended |
+| Event                     | Description                             |
+| ------------------------- | --------------------------------------- |
+| `pipeline:start`          | Session started                         |
+| `pipeline:stt:start`      | STT processing begun for a turn         |
+| `pipeline:stt:interim`    | Interim (non-final) transcript received |
+| `pipeline:stt:final`      | Final transcript received               |
+| `pipeline:stt:eos`        | End-of-speech detected                  |
+| `pipeline:mcp:request`    | Request sent to MCP server              |
+| `pipeline:mcp:response`   | Response received from MCP server       |
+| `pipeline:tts:start`      | TTS synthesis begun                     |
+| `pipeline:tts:first_byte` | First audio byte emitted from TTS       |
+| `pipeline:tts:chunk`      | Audio chunk emitted                     |
+| `pipeline:tts:complete`   | TTS synthesis complete                  |
+| `pipeline:turn:end`       | Turn complete with latency metrics      |
+| `pipeline:error`          | Error at any stage                      |
+| `pipeline:end`            | Session ended                           |
 
 ### SpeechToSpeechPipeline
 
@@ -144,7 +148,7 @@ Created via `createPipelineForMode(config)` which automatically selects `SpeechT
 ```typescript
 class SessionManager {
   constructor(options: SessionManagerOptions);
-  createSession(params: { callSid, mcpEndpoint, sttProvider, ttsProvider, metadata? }): Session;
+  createSession(params: { callSid; mcpEndpoint; sttProvider; ttsProvider; metadata? }): Session;
   getSession(sessionId: string): Session | undefined;
   getSessionByCallSid(callSid: string): Session | undefined;
   updateSession(sessionId: string, updates: Partial<Session>): Session | undefined;
@@ -157,12 +161,12 @@ class SessionManager {
 }
 ```
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `defaultTTL` | `number` | — | Session time-to-live in seconds |
-| `maxTurns` | `number` | — | Maximum conversation turns retained per session |
-| `maxTokens` | `number` | — | Maximum token budget (for future use) |
-| `cleanupInterval` | `number` | `60000` | Interval for expired session cleanup in ms |
+| Option            | Type     | Default | Description                                     |
+| ----------------- | -------- | ------- | ----------------------------------------------- |
+| `defaultTTL`      | `number` | —       | Session time-to-live in seconds                 |
+| `maxTurns`        | `number` | —       | Maximum conversation turns retained per session |
+| `maxTokens`       | `number` | —       | Maximum token budget (for future use)           |
+| `cleanupInterval` | `number` | `60000` | Interval for expired session cleanup in ms      |
 
 ### LatencyBudgetEnforcer
 
@@ -173,8 +177,13 @@ class LatencyBudgetEnforcer extends EventEmitter {
   startStage(turnId: string, stage: string): void;
   endStage(turnId: string, stage: string): number;
   endTurn(turnId: string): LatencyMetrics;
-  checkStageBudget(stage, elapsedMs): { withinBudget, remainingMs, exceeded };
-  checkTotalBudget(elapsedMs): { withinTarget, withinHardCap, remainingTargetMs, remainingHardCapMs };
+  checkStageBudget(stage, elapsedMs): { withinBudget; remainingMs; exceeded };
+  checkTotalBudget(elapsedMs): {
+    withinTarget;
+    withinHardCap;
+    remainingTargetMs;
+    remainingHardCapMs;
+  };
   getStageBudget(stage: 'stt' | 'mcp' | 'tts'): number;
   getTotalTargetBudget(): number;
   getTotalHardCap(): number;
@@ -183,17 +192,22 @@ class LatencyBudgetEnforcer extends EventEmitter {
 
 Latency budget defaults:
 
-| Stage | Target |
-|-------|--------|
-| STT | 200ms |
-| MCP | 400ms |
-| TTS | 200ms |
+| Stage     | Target                      |
+| --------- | --------------------------- |
+| STT       | 200ms                       |
+| MCP       | 400ms                       |
+| TTS       | 200ms                       |
 | **Total** | **800ms** (hard cap 1200ms) |
 
 ### Configuration
 
 ```typescript
-import { defineConfig, loadConfig, getDefaultConfig, VoiceAgentKitConfigSchema } from '@reaatech/voice-agent-core';
+import {
+  defineConfig,
+  loadConfig,
+  getDefaultConfig,
+  VoiceAgentKitConfigSchema,
+} from '@reaatech/voice-agent-core';
 
 const config = defineConfig({
   mcp: {
@@ -231,7 +245,11 @@ const config = defineConfig({
 ### Observability
 
 ```typescript
-import { initializeObservability, getObservability, shutdownObservability } from '@reaatech/voice-agent-core';
+import {
+  initializeObservability,
+  getObservability,
+  shutdownObservability,
+} from '@reaatech/voice-agent-core';
 
 await initializeObservability({
   serviceName: 'voice-agent-kit',
@@ -246,23 +264,27 @@ const span = obs.startSpan('voice.stt', { sessionId, provider: 'deepgram' });
 
 OpenTelemetry metrics exported:
 
-| Metric | Type | Description |
-|--------|------|-------------|
-| `voice.turn.duration_ms` | Histogram | End-to-end turn latency |
-| `voice.stt.latency_ms` | Histogram | Time to final transcript |
-| `voice.tts.first_byte_ms` | Histogram | Time to first audio byte |
-| `voice.mcp.latency_ms` | Histogram | MCP round-trip time |
-| `voice.barge_in.count` | Counter | Barge-in event count |
-| `voice.session.active` | UpDownCounter | Active session count |
-| `voice.latency_budget.exceeded` | Counter | Budget exceeded per stage |
-| `voice.cost.per_turn` | Histogram | Per-turn cost in cents |
-| `voice.cost.total` | Counter | Cumulative cost |
-| `voice.cost.per_minute` | Gauge | Cost rate per minute |
+| Metric                          | Type          | Description               |
+| ------------------------------- | ------------- | ------------------------- |
+| `voice.turn.duration_ms`        | Histogram     | End-to-end turn latency   |
+| `voice.stt.latency_ms`          | Histogram     | Time to final transcript  |
+| `voice.tts.first_byte_ms`       | Histogram     | Time to first audio byte  |
+| `voice.mcp.latency_ms`          | Histogram     | MCP round-trip time       |
+| `voice.barge_in.count`          | Counter       | Barge-in event count      |
+| `voice.session.active`          | UpDownCounter | Active session count      |
+| `voice.latency_budget.exceeded` | Counter       | Budget exceeded per stage |
+| `voice.cost.per_turn`           | Histogram     | Per-turn cost in cents    |
+| `voice.cost.total`              | Counter       | Cumulative cost           |
+| `voice.cost.per_minute`         | Gauge         | Cost rate per minute      |
 
 ### Transport
 
 ```typescript
-import type { Transport, TransportConfig, TransportSessionMetadata } from '@reaatech/voice-agent-core';
+import type {
+  Transport,
+  TransportConfig,
+  TransportSessionMetadata,
+} from '@reaatech/voice-agent-core';
 ```
 
 The `Transport` interface abstracts telephony/browser transport providers. Implementations exist for Twilio, Telnyx, SignalWire, Vonage, and WebRTC.
@@ -270,14 +292,18 @@ The `Transport` interface abstracts telephony/browser transport providers. Imple
 ### VAD & Endpointing
 
 ```typescript
-import { createVADProvider, EnergyVADProvider, SemanticEndpointDetector } from '@reaatech/voice-agent-core';
+import {
+  createVADProvider,
+  EnergyVADProvider,
+  SemanticEndpointDetector,
+} from '@reaatech/voice-agent-core';
 
 const vad = createVADProvider({ provider: 'energy', silenceTimeoutMs: 500 });
 ```
 
-| Provider | Description |
-|----------|-------------|
-| `EnergyVADProvider` | RMS-based energy detection with adaptive noise floor |
+| Provider                   | Description                                           |
+| -------------------------- | ----------------------------------------------------- |
+| `EnergyVADProvider`        | RMS-based energy detection with adaptive noise floor  |
 | `SemanticEndpointDetector` | Wraps any VAD with utterance-aware endpoint detection |
 
 ### Recording
@@ -294,11 +320,11 @@ const recording = createRecordingManager({
 });
 ```
 
-| Storage | Description |
-|---------|-------------|
-| `memory` | In-memory storage with LRU eviction |
+| Storage      | Description                                             |
+| ------------ | ------------------------------------------------------- |
+| `memory`     | In-memory storage with LRU eviction                     |
 | `filesystem` | Saves WAV + markdown transcript + JSON metadata to disk |
-| `s3` | Uploads to S3 (requires @aws-sdk/client-s3) |
+| `s3`         | Uploads to S3 (requires @aws-sdk/client-s3)             |
 
 ### Cost Tracking
 
