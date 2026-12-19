@@ -7,6 +7,76 @@ import type {
   MCPTool,
 } from './types.js';
 
+const HTML_ENTITIES = [
+  ['&amp;', '&'],
+  ['&lt;', '<'],
+  ['&gt;', '>'],
+  ['&quot;', '"'],
+  ['&#39;', "'"],
+] as const;
+
+function decodeHtmlEntities(text: string): string {
+  let decoded = '';
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    if (text[cursor] === '&') {
+      const entity = HTML_ENTITIES.find(([encoded]) => text.startsWith(encoded, cursor));
+      if (entity) {
+        decoded += entity[1];
+        cursor += entity[0].length;
+        continue;
+      }
+    }
+    decoded += text[cursor];
+    cursor++;
+  }
+
+  return decoded;
+}
+
+function stripMarkdownLinkTargets(text: string): string {
+  let plainText = '';
+  let cursor = 0;
+  let unchangedStart = 0;
+
+  while (cursor < text.length) {
+    const open = text.indexOf('[', cursor);
+    if (open < 0) break;
+    const middle = text.indexOf('](', open + 1);
+    if (middle < 0) break;
+    const close = text.indexOf(')', middle + 2);
+    if (close < 0) break;
+
+    plainText += text.slice(unchangedStart, open);
+    plainText += text.slice(open + 1, middle);
+    cursor = close + 1;
+    unchangedStart = cursor;
+  }
+
+  return plainText + text.slice(unchangedStart);
+}
+
+function stripMarkup(text: string): string {
+  let plainText = '';
+  let cursor = 0;
+
+  while (cursor < text.length) {
+    const open = text.indexOf('<', cursor);
+    if (open < 0) {
+      plainText += text.slice(cursor);
+      break;
+    }
+
+    plainText += text.slice(cursor, open);
+    const close = text.indexOf('>', open + 1);
+    if (close < 0) break;
+    cursor = close + 1;
+  }
+
+  return plainText;
+}
+
 export class MCPClient {
   private config: MCPClientConfig;
   private connected = false;
@@ -183,15 +253,8 @@ export class MCPClient {
   }
 
   private sanitizeResponse(text: string): string {
-    return text
-      .replace(/<[^>]*>/g, '')
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .trim();
+    const decoded = decodeHtmlEntities(text);
+    return stripMarkup(stripMarkdownLinkTargets(decoded)).trim();
   }
 
   private isMCPResult(response: unknown): response is MCPResult {

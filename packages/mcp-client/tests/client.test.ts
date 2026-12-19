@@ -222,7 +222,54 @@ describe('MCPClient', () => {
         history: [],
       });
 
-      expect(response.text).toBe('AT&T <test> "quote" & \'ok\'');
+      expect(response.text).toBe('AT&T  "quote" & \'ok\'');
+    });
+
+    it('removes encoded and nested markup without recursively decoding entities', async () => {
+      const cases = [
+        ['&lt;speak&gt;Hello&lt;/speak&gt;', 'Hello'],
+        ['<<speak>Hello</speak>', 'Hello'],
+        ['&amp;lt;speak&amp;gt;Hello&amp;lt;/speak&amp;gt;', '&lt;speak&gt;Hello&lt;/speak&gt;'],
+      ];
+
+      fetchMock.mockResolvedValue(mockFetchResponse());
+      await client.connect();
+
+      for (const [input, expected] of cases) {
+        fetchMock.mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          statusText: 'OK',
+          json: () => Promise.resolve({ content: [{ type: 'text', text: input }] }),
+        } as Response);
+        const response = await client.sendRequest({
+          utterance: 'test',
+          sessionId: 's1',
+          turnId: 't1',
+          history: [],
+        });
+        expect(response.text).toBe(expected);
+      }
+    });
+
+    it('handles long malformed tags and Markdown links without backtracking', async () => {
+      const input = `${'<'.repeat(50_000)}[${'x'.repeat(50_000)}](https://example.com)`;
+      fetchMock.mockResolvedValue(mockFetchResponse());
+      await client.connect();
+      fetchMock.mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        json: () => Promise.resolve({ content: [{ type: 'text', text: input }] }),
+      } as Response);
+
+      const response = await client.sendRequest({
+        utterance: 'test',
+        sessionId: 's1',
+        turnId: 't1',
+        history: [],
+      });
+      expect(response.text).toBe('');
     });
 
     it('should throw on invalid response format', async () => {
