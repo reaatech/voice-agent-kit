@@ -299,8 +299,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@aws-sdk/client-s3':
-        specifier: '>=3.0.0'
-        version: 3.1193.0
+        specifier: '>=3.1197.0'
+        version: 3.1197.0
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -441,8 +441,8 @@ importers:
         version: 8.23.4
     devDependencies:
       '@aws-sdk/client-transcribe-streaming':
-        specifier: ^3.1193.0
-        version: 3.1193.0
+        specifier: ^3.1197.0
+        version: 3.1197.0
       '@aws-sdk/credential-provider-ini':
         specifier: ^3.974.2
         version: 3.974.2
@@ -512,8 +512,8 @@ importers:
         version: 8.23.4
     devDependencies:
       '@aws-sdk/client-polly':
-        specifier: ^3.1193.0
-        version: 3.1193.0
+        specifier: ^3.1197.0
+        version: 3.1197.0
       '@aws-sdk/credential-provider-ini':
         specifier: ^3.974.2
         version: 3.974.2
@@ -591,16 +591,16 @@ packages:
     resolution: {integrity: sha512-W8qHobioYECJiH7Z6VvkFhkvpFKvN0Uup4MMYvSdWypZvHyd2bmeRwjpI/UWPHOUbYgU6RzoW39pr5YTkloj5Q==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-polly@3.1193.0':
-    resolution: {integrity: sha512-sDjWztaPb+EEULSHV0JetiwuyEpaZR+UDR6NuAQeC80iHrBUhL5vrRk7Lp8niKAYqZsYlW7LLbjQoU68YuyzXA==}
+  '@aws-sdk/client-polly@3.1197.0':
+    resolution: {integrity: sha512-chKcSwi8yTmDT36Ua3VfxAuZJRGLmmL+Exq9f5B3EqCM4cVysO78Ruf5rDxaZqHH2lgh0N0yIU7VJ1m405z+9A==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1193.0':
-    resolution: {integrity: sha512-20RFw8yXwo0+jFmVB9fXN1geoTc1opIfKeFRl5afZExAp7hYO8MHw4cW4F8UcQfWMD7kUXy2pXRf8qHzpqEcOg==}
+  '@aws-sdk/client-s3@3.1197.0':
+    resolution: {integrity: sha512-xnWa0OaopKKAbVJ/d8sMuFCbMNhnqq5+IHnDBtUhwLFPg/vc/oFX/ubaVeAyYynQfqwQ24L/Rh+bQzBe96/5Rw==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-transcribe-streaming@3.1193.0':
-    resolution: {integrity: sha512-nAFu8gDHQ3+86LG0ZMzFlAk6plGWnflvzLbhO8JMhxaUpqQTQHBYvrlsdWBPa174RTZlofxPjQhssvyhoWP5pg==}
+  '@aws-sdk/client-transcribe-streaming@3.1197.0':
+    resolution: {integrity: sha512-ZlPDAHjLUGzu5cGwO4E71ERNOx2xBnBDqvmjsBHDpwRCKPyHmCHVYFS3w9Cv6/AvJW7cm/w2bJmgRDbHY2DEZQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.2':
@@ -647,8 +647,8 @@ packages:
     resolution: {integrity: sha512-j/nqd0qOWubeBC5JZgvWoLHXYWcuQuKyZSbWVuHhkZsgTnNsCm9c7A9YimiyojWhl4IwugGaZ4PWSn8DMGW9SQ==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/middleware-sdk-s3@3.972.98':
-    resolution: {integrity: sha512-EQoNB4sJF5Wst/fPVLP3yct/p/DjpAi2VuqiNTT++XaXT+B1qRRnmx8xHvqaE7pWNnMe/mOnsVCxBhnBevJlZA==}
+  '@aws-sdk/middleware-sdk-s3@3.972.99':
+    resolution: {integrity: sha512-xUIjA9OzL89D75dYI+Qz/Ctuc1Afw/Kyuev7YY1u9MFe4rdM+rBMGecSVZnSmSgwWDcmypAj2rn5gKy45tcxqg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/middleware-sdk-transcribe-streaming@3.972.44':
@@ -2825,7 +2825,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-polly@3.1193.0':
+  '@aws-sdk/client-polly@3.1197.0':
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/credential-provider-node': 3.973.2
@@ -2838,12 +2838,12 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1193.0':
+  '@aws-sdk/client-s3@3.1197.0':
     dependencies:
       '@aws-sdk/checksums': 3.1003.0
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/credential-provider-node': 3.973.2
-      '@aws-sdk/middleware-sdk-s3': 3.972.98
+      '@aws-sdk/middleware-sdk-s3': 3.972.99
       '@aws-sdk/signature-v4-multi-region': 3.996.53
       '@aws-sdk/types': 3.975.2
       '@smithy/core': 3.43.3
@@ -2852,7 +2852,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-transcribe-streaming@3.1193.0':
+  '@aws-sdk/client-transcribe-streaming@3.1197.0':
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/credential-provider-node': 3.973.2
@@ -2977,7 +2977,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/middleware-sdk-s3@3.972.98':
+  '@aws-sdk/middleware-sdk-s3@3.972.99':
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/signature-v4-multi-region': 3.996.53

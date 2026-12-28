@@ -68,7 +68,7 @@
     }
   },
   "devDependencies": {
-    "@aws-sdk/client-polly": "^3.1193.0",
+    "@aws-sdk/client-polly": "^3.1197.0",
     "@aws-sdk/credential-provider-ini": "^3.974.2",
     "@google-cloud/text-to-speech": "^7.3.1",
     "@types/node": "^26.6.12",
